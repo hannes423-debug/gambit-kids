@@ -1,11 +1,11 @@
 # Pöllö-ope: every Finnish line
 
-Generated from `kids/js/dialogue-fi.js` and `kids/js/lessons.js` by
-`node tools/kids/dialogue-script.js`. Do not edit by hand: change the data and run it again.
+Generated from `js/dialogue-fi.js` and `js/lessons.js` by
+`node tools/dialogue-script.js`. Do not edit by hand: change the data and run it again.
 
 Only the owl speaks. The pieces never talk; the owl introduces them.
 Each line is `id<TAB>text`. The id is also the name for a recorded voice file
-(`kids/assets/audio/fi/<id>.mp3`). When several lines share a moment, the owl picks one
+(`assets/audio/fi/<id>.mp3`). When several lines share a moment, the owl picks one
 at random and avoids repeating itself. Notes in [brackets] say which piece or
 situation a line is for.
 

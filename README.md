@@ -1,10 +1,13 @@
 # Gambit-akatemia: the children's chess academy
 
-**A separate app from Gambit Academy** (the adult trainer in the repository
-root). It has its own name, screens, storage, icon and web-app manifest, so it
-installs as its own app. It never loads a file from the adult app at runtime.
+**Play:** <https://hannes423-debug.github.io/gambit-kids/>
 
-A Finnish chess school for ages 4–8, served at `/kids/`. Pöllö-ope (the owl
+The children's companion to [Gambit Academy](https://github.com/hannes423-debug/gambit-academy),
+the adult chess trainer, in its own repository and on its own page. It has its
+own name, screens, storage, icon and web-app manifest, so it installs as its own
+app, and it never loads a file from the adult app.
+
+A Finnish chess school for ages 4–8. Pöllö-ope (the owl
 teacher) stays with the child in lessons and in real games. The owl names
 pieces, explains moves, and explains *why* a move is not allowed.
 
@@ -37,7 +40,7 @@ because nothing is fetched at runtime.
 |---|---|
 | `index.html` | Screens: home, lesson map, game choice, game, lesson, sticker book |
 | `css/kids.css` | All styling. Phone portrait first, with board-left/owl-right for landscape and desktop |
-| `js/rules.js` | **Generated** copy of the main app's `Rules` layer (`node tools/build-kids.js`). Never edit by hand |
+| `js/rules.js` | **Generated** copy of the main app's `Rules` layer (`node tools/sync-rules.js`). Never edit by hand |
 | `js/diagnose.js` | Diagnostic layer: *why* a move is illegal. Sits next to `Rules`, never inside it |
 | `js/dialogue.js` | Dialogue engine (pick by trigger/piece/reason, priorities, no repeats) and `Voice` |
 | `js/dialogue-fi.js` | Every Finnish line, each with a unique id |
@@ -45,7 +48,7 @@ because nothing is fetched at runtime.
 | `js/board.js` | The touch board: tap or drag, indicators, move, capture and demo animations |
 | `js/tutor.js` | The tutor: when to speak, the hint button, inactivity, illegal-move explanations |
 | `js/app.js` | Screens, progress (localStorage), the gentle bots, the lesson runner, rewards |
-| `assets/sprites/` | Transparent sprites cut from `assets/source/sprite-sheet.png` by `tools/kids/cut-sprites.py` |
+| `assets/sprites/` | Transparent sprites cut from `assets/source/sprite-sheet.png` by `tools/cut-sprites.py` |
 
 ## Legality is never compromised
 
@@ -61,7 +64,7 @@ The king-safety reasons carry the attacking squares, so the board can draw the
 arrow from the attacker to the king. `Diagnose.examples()` gives at most three
 *relevant* red squares for a selected piece (the square just beyond a blocker,
 attacked king squares, the squares a pinned piece cannot leave to). It never
-marks every impossible square. `tools/kids.test.js` checks the diagnosis
+marks every impossible square. `tools/test.js` checks the diagnosis
 against `Rules` on about 1.6 million (position, from, to) pairs from random
 games, and requires zero disagreements.
 
@@ -69,11 +72,11 @@ games, and requires zero disagreements.
 
 | Direction | What | How |
 |---|---|---|
-| kids → adult | "Aikuisille" button (top left) | Goes through the **parent gate** (hold 2.5 s), then `../` |
-| kids → adult | "Isompaan akatemiaan" card after all 7 lessons | Parent gate, then `../#academy` (opens the adult Academy screen) |
-| adult → kids | Blue banner at the top of the learning path | Plain link to `kids/` |
-| adult reads kids | The banner shows the child's lessons, stars and games | Reads localStorage key `gambit-kids-v1` (read-only, same site) |
-| shared code | Chess rules | `js/rules.js` is a generated snapshot of the adult app's Rules layer; `tools/kids.test.js` fails if they drift |
+| kids → adult | "Aikuisille" button (top left) | Goes through the **parent gate** (hold 2.5 s), then to the adult app (`ADULT_APP` in `js/app.js`) |
+| kids → adult | "Isompaan akatemiaan" card after all 7 lessons | Parent gate, then the adult app's `#academy` screen |
+| adult → kids | Blue banner at the top of the adult app's learning path | A link to this page |
+| adult reads kids | The banner shows the child's lessons, stars and games | Reads localStorage key `gambit-kids-v1` (read-only). Both pages are on `hannes423-debug.github.io`, so they share it |
+| shared code | Chess rules | `js/rules.js` is a copy of the adult app's Rules layer, made by `tools/sync-rules.js`; `npm test` fails if they drift (when a `gambit-academy` checkout sits next to this one) |
 
 The progress record `gambit-kids-v1` is the only shared data. Its shape is
 `{ stars, lessons: { <id>: { done, stars } }, stickers: [], games, wins, sound }`.
@@ -100,11 +103,11 @@ reason (usually the welcome) plays on the child's first tap. All clips use one
 shared audio element, which that tap unlocks, so iPhone and iPad Safari also
 play the lines that come after animations.
 
-All 166 lines are recorded (ElevenLabs, one voice). Each line is its own clip in
+All 175 lines are recorded (ElevenLabs, one voice). Each line is its own clip in
 `assets/audio/fi/<id>.mp3`, listed in `js/audio-fi.js` together with the text it
 was recorded for. If you edit a line in `dialogue-fi.js`, its old clip stops
 playing and the device voice reads the new text until that line is recorded
-again. `npm run kids` lists the lines that need a new recording.
+again. `npm test` lists the lines that need a new recording.
 
 To record (or re-record) lines:
 
@@ -113,10 +116,10 @@ To record (or re-record) lines:
 2. Find each line in it. This transcribes the recording with Whisper and
    matches the words to the script:
    `pip install faster-whisper` and then
-   `python3 tools/kids/align-voice.py voice.mp3 cuts.json`
+   `python3 tools/align-voice.py voice.mp3 cuts.json`
    (lines it could not match well are printed: listen to those).
 3. Cut the clips and write the manifest:
-   `python3 tools/kids/split-voice.py voice.mp3 cuts.json`
+   `python3 tools/split-voice.py voice.mp3 cuts.json`
 
 For only a few lines, put their files in `assets/audio/fi/` by hand and add
 them to `js/audio-fi.js`.
@@ -124,7 +127,7 @@ them to `js/audio-fi.js`.
 Only the owl speaks; the pieces are introduced by the owl, never in their own
 voice. [`DIALOGUE-FI.md`](DIALOGUE-FI.md) lists every line with its id and when
 it is said: it is the recording script. It is generated, so after editing the
-lines run `node tools/kids/dialogue-script.js` (`npm run kids` checks it is up to date).
+lines run `node tools/dialogue-script.js` (`npm test` checks it is up to date).
 
 A list of every id and its text is `Dialogue.all('fi')`. Another language is a
 new `dialogue-<lang>.js` that calls `Dialogue.register('<lang>', [...])` with
@@ -141,9 +144,17 @@ more games and finishes more lessons (`Store.verbosity()`).
 ## Testing
 
 ```
-node tools/kids.test.js       # rules sync, diagnostics, dialogue data, every lesson solvable
-npm test                      # the whole repository, including the above
+npm test          # dialogue script up to date, rules sync, diagnostics, dialogue data, every lesson solvable
+npm run serve     # then open http://localhost:8080/
 ```
+
+The rules check needs a checkout of `gambit-academy` next to this one
+(`../gambit-academy`); without it, that one check is skipped. After the rules
+change there, run `npm run sync-rules`.
+
+## Licence
+
+GPL-3.0-or-later, like Gambit Academy, whose chess rules (`js/rules.js`) it uses. See `LICENSE`.
 
 ## Artwork notes
 

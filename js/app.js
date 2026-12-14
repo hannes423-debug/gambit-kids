@@ -127,7 +127,7 @@ const MapView = {
         '<span class="node__stars">' + stars + '</span></span></button>';
     }).join('') +
     (LESSONS.every(l => Store.d.lessons[l.id] && Store.d.lessons[l.id].done)
-      ? '<button class="node node--grad" data-act="parents" data-target="../#academy"><span class="node__pic"><img src="' + SPR('ic-trophy') + '" alt=""></span>' +
+      ? '<button class="node node--grad" data-act="parents" data-target="' + ADULT_APP + '#academy"><span class="node__pic"><img src="' + SPR('ic-trophy') + '" alt=""></span>' +
         '<span class="node__body"><span class="node__num">Kaikki nappulat osattu!</span><br><span class="node__title">Isompaan akatemiaan</span>' +
         '<br><span class="node__soon">Yhdessä aikuisen kanssa</span></span></button>' : '') +
     '<div class="map__head">Tulossa pian</div>' +
@@ -191,13 +191,14 @@ const Party = {
 };
 
 /* ---------------------------------------------------------------------------
-   PARENT GATE — the only ways out to the adult app go through here.
+   PARENT GATE — the only ways out to the adult app (a separate site) go through here.
    Hold for 2.5 s: easy for a grown-up, unlikely by accident.
    ------------------------------------------------------------------------- */
+const ADULT_APP = 'https://hannes423-debug.github.io/gambit-academy/';   /* Gambit Academy, the grown-ups' trainer */
 const Gate = {
-  target: '../', t0: 0, raf: 0, HOLD: 2500,
+  target: ADULT_APP, t0: 0, raf: 0, HOLD: 2500,
   open(target){
-    this.target = target || '../';
+    this.target = target || ADULT_APP;
     this.reset();
     $('#gate').classList.add('is-open');
   },

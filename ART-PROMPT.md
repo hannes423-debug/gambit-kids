@@ -71,8 +71,8 @@ The owl teacher's head and mortarboard, large and centred, on a bright sky-blue 
 ## After generating
 
 Save each sheet into `assets/source/`, add the rectangles to `RECTS` in
-`tools/kids/cut-sprites.py` (backgrounds and the icon go in as they are), and
-run `python3 tools/kids/cut-sprites.py`. With a flat #FF00FF background, change
+`tools/cut-sprites.py` (backgrounds and the icon go in as they are), and
+run `python3 tools/cut-sprites.py`. With a flat #FF00FF background, change
 `clean()` to key out magenta instead of relying on the alpha channel. Once real
 queen sprites exist, delete the derived-queen step.
 

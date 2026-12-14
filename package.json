@@ -1,0 +1,13 @@
+{
+  "name": "gambit-kids",
+  "version": "1.0.0",
+  "description": "Gambit-akatemia: a Finnish chess school for children aged 4–8, with an owl tutor.",
+  "private": true,
+  "scripts": {
+    "test": "node tools/dialogue-script.js --check && node tools/test.js",
+    "dialogue": "node tools/dialogue-script.js",
+    "sync-rules": "node tools/sync-rules.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "GPL-3.0-or-later"
+}
