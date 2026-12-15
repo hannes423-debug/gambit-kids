@@ -255,28 +255,37 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
       ok(STICKERS.some(x => x.id === s.sticker), s.id + ' sticker is in the sticker book');
     }
   }
-  const objs = new Set();
+  const objs = new Set(), pics = new Set();
+  const SHAPES = get('SHAPES');
+  const art = c => { if (c.obj) objs.add(c.obj); if (c.pic) pics.add(c.pic);
+    return (c.obj && COLORS[c.color]) || (c.shape && SHAPES[c.shape] && COLORS[c.color]) || c.pic || typeof c.num === 'number'; };
   let n = 0;
   for (const s of SUBJECTS.filter(x => x.levels)){
     for (const l of s.levels){
+      ok(art(l.pic), l.id + ' has a picture on the path');
       for (let run = 0; run < 200; run++){          /* the tasks are random: try many */
         const T = LearnData.tasks(l);
         ok(T.length >= 4, l.id + ' has tasks');
         for (const t of T){
           n++;
-          const cols = t.cards.map(c => c.color);
-          ok(cols.indexOf(t.target) >= 0, l.id + ': the answer is among the cards');
-          ok(new Set(cols).size === cols.length, l.id + ': no two cards have the same colour');
-          ok(cols.every(c => COLORS[c]), l.id + ': known colours');
+          const keys = t.cards.map(c => c.key);
+          ok(keys.indexOf(t.target) >= 0, l.id + ': the answer is among the cards');
+          ok(new Set(keys).size === keys.length, l.id + ': no two cards are the same');
+          ok(t.cards.every(art), l.id + ': every card can be drawn');
+          if (t.prompt) ok(art(t.prompt), l.id + ': the prompt can be drawn');
           ok(t.say.concat(t.lead || [], t.after || []).every(id => Dialogue.byId(id)), l.id + ': lines exist ' + t.say);
-          t.cards.forEach(c => objs.add(c.obj));
-          if (t.prompt) objs.add(t.prompt.obj);
+          if (t.name) ok(t.cards.every(c => Dialogue.byId(t.name(c.key))), l.id + ': every card can be named');
+          if (t.after && /^num_/.test(t.after)) ok(t.after === 'num_' + t.target, l.id + ': the number said is the answer');
         }
-        for (let k = l.colors ? l.colors.length + 1 : 1; k < T.length; k++)
+        const firstAsk = T.findIndex(t => !t.meet);
+        for (let k = firstAsk + 1; k < T.length; k++)
           ok(T[k].target !== T[k - 1].target || T[k].mix, l.id + ': the same answer is not asked twice in a row');
       }
     }
   }
+  ok([...pics].every(spr), 'every picture card has a sprite: ' + [...pics].filter(p => !spr(p)));
+  const sh = get('SHAPES');
+  ok(sh.kolmio.corners === 3 && sh.nelio.sides === 4 && sh.ympyra.corners === 0, 'corner and side counts');
   ok([...objs].every(o => spr('tint-' + o)), 'every colourable object has a sprite: ' + [...objs].filter(o => !spr('tint-' + o)));
   ok(LearnData.stars(0) === 3 && LearnData.stars(3) === 2 && LearnData.stars(9) === 1, 'stars follow the mistakes');
   console.log('  ' + n + ' random tasks checked');

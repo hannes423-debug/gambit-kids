@@ -1,14 +1,18 @@
 "use strict";
 /* ===========================================================================
-   LEARNING SUBJECTS: colours (built), shapes, ABC, numbers, maths, first words
-   (coming), and chess (the existing lessons).
+   LEARNING SUBJECTS: colours and shapes (built), ABC, numbers, maths, first
+   words (coming), and chess (the existing lessons).
 
    Screens: #learn (the subjects), #path (one subject's levels), #quiz (a level).
    A level is a list of tasks; every task is "the owl asks, the child taps one
    of the cards". The owl's lines come from js/learn-fi.js by id.
 
-   Colours are exact: the white tint-* sprites are coloured by the app (see
-   .tint in css/kids.css), so "punainen" is always the same red.
+   A card is one of
+     { key, color, obj }    a white tint-* sprite painted in an exact colour
+     { key, shape, color }  a shape the app draws (SVG), so it is always exact
+     { key, pic }           a picture sprite (pic-*)
+     { key, num }           a big digit
+   and the task's `target` is the key of the right card.
    ========================================================================= */
 
 const COLORS = {
@@ -33,16 +37,39 @@ const MIXES = [
   { a: 'musta', b: 'valkoinen', is: 'harmaa' }
 ];
 
+/* Shapes, drawn on a 100 × 100 grid. `obj` is a familiar thing with that
+   shape (a picture sprite); corners and sides are counted in the last level. */
+const SHAPES = {
+  ympyra:      { name: 'ympyrä', svg: '<circle cx="50" cy="50" r="40"/>', obj: 'pic-kello', corners: 0 },
+  nelio:       { name: 'neliö', svg: '<rect x="14" y="14" width="72" height="72" rx="2"/>', obj: 'pic-lahja', corners: 4, sides: 4 },
+  kolmio:      { name: 'kolmio', svg: '<polygon points="50,10 92,86 8,86"/>', obj: 'pic-pizza', corners: 3, sides: 3 },
+  suorakulmio: { name: 'suorakulmio', svg: '<rect x="5" y="27" width="90" height="46" rx="2"/>', obj: 'pic-ovi', corners: 4, sides: 4 },
+  soikio:      { name: 'soikio', svg: '<ellipse cx="50" cy="50" rx="29" ry="42"/>', obj: 'pic-muna', corners: 0 },
+  tahti:       { name: 'tähti', svg: '<polygon points="50,6 61,38 95,38 67,58 78,91 50,71 22,91 33,58 5,38 39,38"/>', obj: 'pic-meritahti' },
+  sydan:       { name: 'sydän', svg: '<path d="M50 88 C20 66 6 50 6 32 C6 18 17 9 29 9 C39 9 46 15 50 23 C54 15 61 9 71 9 C83 9 94 18 94 32 C94 50 80 66 50 88 Z"/>' },
+  vinonelio:   { name: 'vinoneliö', svg: '<polygon points="50,5 85,50 50,95 15,50"/>', corners: 4, sides: 4 }
+};
+const PIC_NAMES = { 'pic-kello': 'kello', 'pic-lahja': 'lahjapaketti', 'pic-pizza': 'pizzapala', 'pic-ovi': 'ovi', 'pic-muna': 'muna', 'pic-meritahti': 'meritähti' };
+const SHAPE_COLORS = ['punainen', 'sininen', 'keltainen', 'vihrea', 'oranssi', 'violetti', 'vaaleanpunainen'];
+const NUM_WORDS = ['nolla', 'yksi', 'kaksi', 'kolme', 'neljä', 'viisi', 'kuusi', 'seitsemän', 'kahdeksan', 'yhdeksän', 'kymmenen'];
+
 const SUBJECTS = [
   { id: 'colors',  title: 'Värit',     icon: 'sub-colors',  color: '#FF6F91', line: 'subj_colors',  sticker: 'st-colors',
     levels: [
-      { id: 'col1', title: 'Perusvärit', icon: 'tint-balloon', tint: 'punainen', kind: 'learn', colors: ['punainen', 'sininen', 'keltainen', 'vihrea'], ask: 6, choices: 2 },
-      { id: 'col2', title: 'Lisää värejä', icon: 'tint-splat', tint: 'oranssi', kind: 'learn', colors: ['oranssi', 'violetti', 'vaaleanpunainen', 'ruskea'], pool: 8, ask: 6, choices: 3 },
-      { id: 'col3', title: 'Musta, valkoinen ja harmaa', icon: 'tint-shirt', tint: 'harmaa', kind: 'learn', colors: ['musta', 'valkoinen', 'harmaa'], pool: 11, ask: 8, choices: 3, more: true },
-      { id: 'col4', title: 'Värit tavaroissa', icon: 'tint-car', tint: 'sininen', kind: 'things', ask: 8, choices: 4 },
-      { id: 'col5', title: 'Värien sekoitus', icon: 'tint-pot', tint: 'violetti', kind: 'mix' }
+      { id: 'col1', title: 'Perusvärit', pic: { color: 'punainen', obj: 'balloon' }, kind: 'learn', colors: ['punainen', 'sininen', 'keltainen', 'vihrea'], ask: 6, choices: 2, first: 'col_intro' },
+      { id: 'col2', title: 'Lisää värejä', pic: { color: 'oranssi', obj: 'splat' }, kind: 'learn', colors: ['oranssi', 'violetti', 'vaaleanpunainen', 'ruskea'], pool: 8, ask: 6, choices: 3 },
+      { id: 'col3', title: 'Musta, valkoinen ja harmaa', pic: { color: 'harmaa', obj: 'shirt' }, kind: 'learn', colors: ['musta', 'valkoinen', 'harmaa'], pool: 11, ask: 8, choices: 3, more: true },
+      { id: 'col4', title: 'Värit tavaroissa', pic: { color: 'sininen', obj: 'car' }, kind: 'things', ask: 8, choices: 4 },
+      { id: 'col5', title: 'Värien sekoitus', pic: { color: 'violetti', obj: 'pot' }, kind: 'mix' }
     ] },
-  { id: 'shapes',  title: 'Muodot',    icon: 'sub-shapes',  color: '#FFB020', line: 'subj_shapes',  soon: true },
+  { id: 'shapes',  title: 'Muodot',    icon: 'sub-shapes',  color: '#FFB020', line: 'subj_shapes',  sticker: 'st-shapes',
+    levels: [
+      { id: 'sh1', title: 'Ympyrä, neliö ja kolmio', pic: { shape: 'kolmio', color: 'punainen' }, kind: 'shapes', shapes: ['ympyra', 'nelio', 'kolmio'], ask: 6, choices: 3, first: 'sh_intro' },
+      { id: 'sh2', title: 'Lisää muotoja', pic: { shape: 'soikio', color: 'sininen' }, kind: 'shapes', shapes: ['suorakulmio', 'soikio', 'tahti'], pool: 6, ask: 6, choices: 3 },
+      { id: 'sh3', title: 'Sydän ja vinoneliö', pic: { shape: 'sydan', color: 'vaaleanpunainen' }, kind: 'shapes', shapes: ['sydan', 'vinonelio'], pool: 8, ask: 8, choices: 4 },
+      { id: 'sh4', title: 'Muodot tavaroissa', pic: { pic: 'pic-lahja' }, kind: 'objects', ask: 6, choices: 3 },
+      { id: 'sh5', title: 'Kulmat ja sivut', pic: { shape: 'nelio', color: 'vihrea' }, kind: 'count', ask: 6 }
+    ] },
   { id: 'abc',     title: 'Aakkoset',  icon: 'sub-abc',     color: '#4CAF50', line: 'subj_abc',     soon: true },
   { id: 'numbers', title: 'Numerot',   icon: 'sub-numbers', color: '#2F7BF6', line: 'subj_numbers', soon: true },
   { id: 'math',    title: 'Laskut',    icon: 'sub-math',    color: '#E8590C', line: 'subj_math',    soon: true },
@@ -64,61 +91,114 @@ const LearnData = {
     const rest = this.shuffle(pool.filter(x => x !== must)).slice(0, n - 1);
     return this.shuffle(rest.concat([must]));
   },
+  /** A series of answers: mostly the level's new items, never the same twice in a row. */
+  targets(fresh, pool, n){
+    const out = [];
+    let last = null;
+    for (let k = 0; k < n; k++){
+      const t = this.rand() < 0.75 && fresh.some(x => x !== last) ? this.pick(fresh.filter(x => x !== last)) : this.pick(pool.filter(x => x !== last));
+      out.push(t); last = t;
+    }
+    return out;
+  },
   /** The tasks of a level, in order. A task is
-      { say:[ids], target, cards:[{color, obj}], prompt?, after? } */
+      { say:[ids], target, cards:[...], meet?, lead?, prompt?, mix?, after?, name? }
+      `name(key)` gives the line that names a card the child tapped by mistake. */
   tasks(level){
+    const T = this['gen_' + level.kind](level);
+    if (level.first) T[0].lead = [level.first].concat(T[0].lead || []);
+    return T;
+  },
+  gen_learn(level){
+    const all = Object.keys(COLORS);
+    const name = k => 'col_is_' + k;
+    const T = level.colors.map(c => ({ meet: true, say: [name(c)], target: c, cards: [{ key: c, color: c, obj: this.pick(TINT_OBJECTS) }] }));
+    const pool = level.pool ? all.slice(0, level.pool) : level.colors;
+    this.targets(level.colors, pool, level.ask).forEach((target, k) => {
+      const obj = this.pick(TINT_OBJECTS);
+      const n = Math.min(pool.length, k < 2 ? 2 : level.choices);
+      T.push({ say: ['col_ask_' + target], target, name, cards: this.choose(pool, n, target).map(c => ({ key: c, color: c, obj })) });
+    });
+    if (level.more) T[level.colors.length].lead = ['col_more'];
+    return T;
+  },
+  gen_things(level){
     const all = Object.keys(COLORS);
     const T = [];
-    if (level.kind === 'learn'){
-      /* meet each new colour on its own card, then the questions */
-      level.colors.forEach(c => T.push({ meet: true, say: ['col_is_' + c], target: c, cards: [{ color: c, obj: this.pick(TINT_OBJECTS) }] }));
-      const pool = level.pool ? all.slice(0, level.pool) : level.colors;
-      let last = null;
-      for (let k = 0; k < level.ask; k++){
-        /* mostly the new colours, never the same answer twice in a row */
-        const fresh = level.colors.filter(c => c !== last);
-        const target = this.rand() < 0.75 ? this.pick(fresh) : this.pick(pool.filter(c => c !== last));
-        last = target;
-        const n = Math.min(pool.length, k < 2 ? 2 : level.choices);
-        const obj = this.pick(TINT_OBJECTS);
-        T.push({ say: ['col_ask_' + target], target, cards: this.choose(pool, n, target).map(c => ({ color: c, obj })) });
-      }
-      if (level.more) T[level.colors.length].lead = 'col_more';
-    } else if (level.kind === 'things'){
-      let last = null;
-      for (let k = 0; k < level.ask; k++){
-        const target = this.pick(all.filter(c => c !== last));
-        last = target;
-        const objs = this.shuffle(TINT_OBJECTS);
-        const cols = this.choose(all, level.choices, target);
-        if (k % 2 === 0){
-          T.push({ say: ['col_ask_' + target], target, cards: cols.map((c, i) => ({ color: c, obj: objs[i] })) });
-        } else {
-          /* "find the thing with the same colour": the model is shown above the cards */
-          T.push({ say: ['col_same'], target, prompt: { color: target, obj: objs[level.choices] },
-                   cards: cols.map((c, i) => ({ color: c, obj: objs[i] })) });
-        }
-      }
-      T[0].lead = 'col_things';
-    } else if (level.kind === 'mix'){
-      this.shuffle(MIXES).forEach(m => {
-        const others = all.filter(c => c !== m.is && c !== m.a && c !== m.b);
-        T.push({ say: ['col_mix_ask'], target: m.is, mix: m, after: 'col_mix_' + m.is,
-                 cards: this.shuffle([m.is].concat(this.shuffle(others).slice(0, 2))).map(c => ({ color: c, obj: 'splat' })) });
-      });
-      T[0].lead = 'col_mix_intro';
+    this.targets(all, all, level.ask).forEach((target, k) => {
+      const objs = this.shuffle(TINT_OBJECTS);
+      const cards = this.choose(all, level.choices, target).map((c, i) => ({ key: c, color: c, obj: objs[i] }));
+      if (k % 2 === 0) T.push({ say: ['col_ask_' + target], target, cards, name: c => 'col_is_' + c });
+      /* "find the thing with the same colour": the model is shown above the cards */
+      else T.push({ say: ['col_same'], target, cards, name: c => 'col_is_' + c, prompt: { color: target, obj: objs[level.choices] } });
+    });
+    T[0].lead = ['col_things'];
+    return T;
+  },
+  gen_mix(){
+    const all = Object.keys(COLORS);
+    const T = this.shuffle(MIXES).map(m => {
+      const others = all.filter(c => c !== m.is && c !== m.a && c !== m.b);
+      return { say: ['col_mix_ask'], target: m.is, mix: m, after: 'col_mix_' + m.is, name: c => 'col_is_' + c,
+               cards: this.shuffle([m.is].concat(this.shuffle(others).slice(0, 2))).map(c => ({ key: c, color: c, obj: 'splat' })) };
+    });
+    T[0].lead = ['col_mix_intro'];
+    return T;
+  },
+  shapeCard(s){ return { key: s, shape: s, color: this.pick(SHAPE_COLORS) }; },
+  gen_shapes(level){
+    const all = Object.keys(SHAPES);
+    const name = k => 'sh_is_' + k;
+    const T = level.shapes.map(s => ({ meet: true, say: [name(s)], target: s, cards: [this.shapeCard(s)] }));
+    const pool = level.pool ? all.slice(0, level.pool) : level.shapes;
+    this.targets(level.shapes, pool, level.ask).forEach((target, k) => {
+      const n = Math.min(pool.length, k < 2 ? 2 : level.choices);
+      /* all cards in one colour, so only the shape tells them apart */
+      const color = this.pick(SHAPE_COLORS);
+      T.push({ say: ['sh_ask_' + target], target, name, cards: this.choose(pool, n, target).map(s => ({ key: s, shape: s, color })) });
+    });
+    return T;
+  },
+  gen_objects(level){
+    const withObj = Object.keys(SHAPES).filter(s => SHAPES[s].obj);
+    const T = this.targets(withObj, withObj, level.ask).map(target => ({
+      say: ['sh_obj_' + target], target,
+      prompt: { shape: target, color: this.pick(SHAPE_COLORS) },
+      cards: this.choose(withObj, level.choices, target).map(s => ({ key: s, pic: SHAPES[s].obj }))
+    }));
+    T[0].lead = ['sh_things'];
+    return T;
+  },
+  gen_count(level){
+    /* "how many corners / sides": the shape above, digits as the cards; the
+       right answer is said as a number word ("Kolme.") */
+    const counted = Object.keys(SHAPES).filter(s => SHAPES[s].corners !== undefined);
+    const T = [];
+    let lastN = null;
+    for (let k = 0; k < level.ask; k++){
+      const sides = k % 2 === 1;
+      const count = s => sides ? SHAPES[s].sides : SHAPES[s].corners;
+      const pool = counted.filter(s => count(s) !== undefined && count(s) !== lastN);   /* a new answer every time */
+      const s = this.pick(pool);
+      const n = count(s);
+      lastN = n;
+      const nums = this.choose([0, 3, 4, 5], 3, n);
+      T.push({ say: [sides ? 'sh_sides' : 'sh_corners'], target: n, prompt: { shape: s, color: this.pick(SHAPE_COLORS) },
+               after: 'num_' + n, cards: nums.map(x => ({ key: x, num: x })) });
     }
     return T;
   },
   /** Stars for a finished level: few mistakes = three stars. */
   stars(mistakes){ return mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1; },
-  /** Every line id a level can use (tools/test.js checks they all exist). */
+  /** Every line id the levels can use (tools/test.js checks they all exist). */
   lineIds(){
-    const ids = ['hub_1', 'hub_2', 'show_1', 'idle_2', 'done_1', 'sticker_new', 'col_intro'];
+    const ids = ['hub_1', 'hub_2', 'show_1', 'idle_2', 'done_1', 'sticker_new', 'col_intro', 'sh_intro'];
     SUBJECTS.forEach(s => ids.push(s.line));
     Object.keys(COLORS).forEach(c => ids.push('col_is_' + c, 'col_ask_' + c));
     MIXES.forEach(m => ids.push('col_mix_' + m.is));
     ids.push('col_more', 'col_things', 'col_same', 'col_mix_intro', 'col_mix_ask');
+    Object.keys(SHAPES).forEach(s => { ids.push('sh_is_' + s, 'sh_ask_' + s); if (SHAPES[s].obj) ids.push('sh_obj_' + s); });
+    ids.push('sh_things', 'sh_corners', 'sh_sides', 'num_0', 'num_3', 'num_4', 'num_5');
     return ids;
   }
 };
@@ -149,6 +229,24 @@ const Learn = {
     return '<span class="tint' + (cls ? ' ' + cls : '') + '"><span class="tint__c" style="background:' + COLORS[c].hex +
       ';-webkit-mask-image:url(' + src + ');mask-image:url(' + src + ')"></span><img src="' + src + '" alt=""></span>';
   },
+  shape(s, c){
+    return '<svg class="shape" viewBox="0 0 100 100" aria-hidden="true"><g fill="' + COLORS[c].hex +
+      '" stroke="#3B2A1A" stroke-width="4.5" stroke-linejoin="round">' + SHAPES[s].svg + '</g></svg>';
+  },
+  /** Any card or picture: a tinted object, a shape, a sprite or a digit. */
+  art(c){
+    if (c.shape) return this.shape(c.shape, c.color);
+    if (c.obj) return this.tint(c.color, c.obj);
+    if (c.pic) return '<img class="lpic" src="' + this.SPR(c.pic) + '" alt="">';
+    if (c.num !== undefined) return '<span class="digit">' + c.num + '</span>';
+    return '';
+  },
+  label(c){
+    if (c.shape) return SHAPES[c.shape].name;
+    if (c.obj) return COLORS[c.color].name;
+    if (c.num !== undefined) return NUM_WORDS[c.num];
+    return PIC_NAMES[c.pic] || '';
+  },
   progress(id){ return (Store.d.learn || {})[id] || 0; },
 
   /* ----- the subjects ----- */
@@ -178,7 +276,7 @@ const Learn = {
       const got = this.progress(l.id);
       const stars = [0, 1, 2].map(k => '<img src="' + this.SPR('star') + '" alt="" class="' + (k < got ? '' : 'is-empty') + '">').join('');
       return '<button class="node' + (got ? ' is-done' : '') + (l.id === next ? ' is-next' : '') + '" data-level="' + l.id + '" style="--c:' + s.color + '">' +
-        '<span class="node__pic node__pic--tint">' + this.tint(l.tint, l.icon.replace('tint-', '')) + '</span>' +
+        '<span class="node__pic node__pic--art">' + this.art(l.pic) + '</span>' +
         '<span class="node__body"><span class="node__num">Taso ' + (n + 1) + '</span><br><span class="node__title">' + l.title + '</span>' +
         '<span class="node__stars">' + stars + '</span></span></button>';
     }).join('');
@@ -200,24 +298,22 @@ const Learn = {
   async task(){
     const tok = ++this.token;
     const t = this.tasks[this.i];
-    this.tries = 0; this.nudges = 0; this.busy = true;
+    this.tries = 0; this.nudges = 0;
     this.dots();
     const pr = $('#quizPrompt');
     if (t.mix){
       pr.innerHTML = this.tint(t.mix.a, 'splat') + '<b class="qz__op">+</b>' + this.tint(t.mix.b, 'splat') +
         '<b class="qz__op">=</b><span class="qz__q">?</span>';
     } else if (t.prompt){
-      pr.innerHTML = this.tint(t.prompt.color, t.prompt.obj, 'is-model');
+      pr.innerHTML = this.art(t.prompt);
     } else pr.innerHTML = '';
     pr.hidden = !t.mix && !t.prompt;
     const cards = $('#quizCards');
     cards.className = 'qz__cards qz__cards--' + t.cards.length;
-    cards.innerHTML = t.cards.map((c, k) => '<button class="qz__card" data-pick="' + k + '" aria-label="' +
-      COLORS[c.color].name + '">' + this.tint(c.color, c.obj) + '</button>').join('');
-    const ids = [].concat(t.lead ? [t.lead] : [], t.say);
-    if (this.i === 0 && this.level.id === 'col1') ids.unshift('col_intro');      /* "Opetellaan värejä yksi kerrallaan!" */
+    cards.innerHTML = t.cards.map((c, k) => '<button class="qz__card' + (c.num !== undefined ? ' qz__card--num' : '') + '" data-pick="' + k +
+      '" aria-label="' + this.label(c) + '">' + this.art(c) + '</button>').join('');
     this.busy = false;
-    await this.sayAll(ids, tok);
+    await this.sayAll([].concat(t.lead || [], t.say), tok);
     this.idle(tok);
   },
   idle(tok){
@@ -231,31 +327,32 @@ const Learn = {
   },
   showAnswer(){
     const t = this.tasks[this.i];
-    $$('#quizCards .qz__card').forEach((b, k) => b.classList.toggle('is-hint', t.cards[k].color === t.target));
+    $$('#quizCards .qz__card').forEach((b, k) => b.classList.toggle('is-hint', t.cards[k].key === t.target));
   },
   async pick(k){
     if (this.busy) return;
-    const t = this.tasks[this.i], c = t.cards[k];
+    const t = this.tasks[this.i], c = t && t.cards[k];
     const btn = $$('#quizCards .qz__card')[k];
-    if (!t || !c || !btn) return;
+    if (!c || !btn) return;
     const tok = ++this.token;
     clearTimeout(this.idleTimer);
-    if (c.color === t.target){
+    if (c.key === t.target){
       this.busy = true;
       btn.classList.add('is-right');
       $$('#quizCards .qz__card').forEach(b => { if (b !== btn) b.classList.add('is-out'); });
-      if (t.after) await this.sayAll([t.after], tok);
-      else await this.sayAll([t.meet ? 'learn_right' : (Math.random() < 0.2 ? 'learn_praise' : 'learn_right')], tok);
+      if (t.after) await this.sayAll([t.after].concat(t.cards.length > 1 && t.after.startsWith('num_') ? ['learn_right'] : []), tok);
+      else await this.sayAll([!t.meet && Math.random() < 0.2 ? 'learn_praise' : 'learn_right'], tok);
       if (tok !== this.token) return;
       this.i++;
       if (this.i >= this.tasks.length) return this.finish();
       return this.task();
     }
-    /* wrong: name the colour that was tapped, then ask again */
+    /* wrong: name what was tapped (when there is a line for it), then ask again */
     this.mistakes++; this.tries++;
     btn.classList.remove('is-wrong'); void btn.offsetWidth; btn.classList.add('is-wrong');
     const again = this.tries >= 2 ? (this.showAnswer(), ['show_1']) : t.say;
-    if (await this.sayAll(['col_is_' + c.color].concat(again), tok)) this.idle(tok);
+    const named = t.name ? [t.name(c.key)] : ['learn_wrong'];
+    if (await this.sayAll(named.concat(again), tok)) this.idle(tok);
   },
   async finish(){
     const l = this.level, s = this.subject;
@@ -269,8 +366,7 @@ const Learn = {
     const got = all && s.sticker ? Store.giveSticker(s.sticker) : false;
     this.dots();
     this.say(got ? 'sticker_new' : 'done_1', { sticky: true });
-    const n = s.levels.indexOf(l);
-    const nextLevel = s.levels[n + 1];
+    const nextLevel = s.levels[s.levels.indexOf(l) + 1];
     const v = await Party.open({
       pic: got ? s.sticker : 'st-' + s.id, title: 'Hienoa!', stars,
       text: l.title + ' osattu!' + (got ? ' Uusi tarra tarrakirjaan.' : ''),
@@ -293,4 +389,4 @@ const Learn = {
   },
   leave(id){ if (id === 'quiz') this.stop(); }
 };
-if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SUBJECTS, LearnData };
+if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SHAPES, SUBJECTS, LearnData };

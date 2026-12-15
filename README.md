@@ -36,8 +36,8 @@ because nothing is fetched at runtime.
 
 ## Learning subjects
 
-"Opi" on the home screen opens the subjects: **Värit** (colours), Muodot,
-Aakkoset, Numerot, Laskut, Sanat (coming: their art and voice lines are ready)
+"Opi" on the home screen opens the subjects: **Värit** (colours), **Muodot**
+(shapes), Aakkoset, Numerot, Laskut, Sanat (coming: their art and voice lines are ready)
 and **Shakki** (the chess lessons). Each subject is a path of levels; a level is
 a row of tasks where the owl asks and the child taps a card.
 
@@ -48,9 +48,23 @@ Colours has five levels:
 4. Colours on objects, including "find the thing with the same colour".
 5. Mixing paint: red + yellow = ?
 
+Shapes has five levels too:
+1. Ympyrä, neliö ja kolmio: meet the three, then find them (all cards in one
+   colour, so only the shape tells them apart).
+2. Lisää muotoja: rectangle, oval, star.
+3. Sydän ja vinoneliö, with up to four cards from all eight shapes.
+4. Muodot tavaroissa: a shape is shown, the child finds the thing with that
+   shape (clock, gift box, pizza slice, door, egg, starfish).
+5. Kulmat ja sivut: how many corners or sides; the cards are digits and the owl
+   says the answer as a number word.
+
+The shapes are drawn by the app (`SHAPES` in `js/learn.js`, SVG), so they are
+always exact.
+
 A wrong tap names the colour that was tapped ("Tämä on sininen.") and asks
 again; after two wrong taps, or a long pause, the right card glows. Few
-mistakes give three stars; finishing every level gives the Värimestari sticker.
+mistakes give three stars; finishing every level of a subject gives its sticker
+(Värimestari, Muotomestari).
 Progress is kept in `Store.d.learn`.
 
 The colours are exact: the `tint-*` sprites are drawn white, and `.tint`
