@@ -1,6 +1,6 @@
 "use strict";
 /* ===========================================================================
-   LEARNING SUBJECTS: colours, shapes and the ABC (built), numbers, maths,
+   LEARNING SUBJECTS: colours, shapes, the ABC and numbers (built), maths and
    first words (coming), and chess (the existing lessons).
 
    Screens: #learn (the subjects), #path (one subject's levels), #quiz (a level).
@@ -13,6 +13,8 @@
      { key, pic }           a picture sprite (pic-*)
      { key, num }           a big digit
      { key, letter, pic? }  a big letter (with the picture of its word)
+     { count, pic, num? }   that many things to count (a digit too on a "meet" card)
+     { seq }                a row of numbers ending in "?" 
    and the task's `target` is the key of the right card.
    ========================================================================= */
 
@@ -71,6 +73,8 @@ const LETTERS = [
 ];
 const LETTER = {};
 LETTERS.forEach(l => { LETTER[l.key] = l; });
+/* Things to count (picture sprites). */
+const COUNT_PICS = ['pic-omena', 'pic-mansikka', 'pic-ankka', 'pic-kala', 'pic-kukka', 'pic-pallo', 'pic-otokka', 'pic-meritahti'];
 const PIC_NAMES = { 'pic-kello': 'kello', 'pic-lahja': 'lahjapaketti', 'pic-pizza': 'pizzapala', 'pic-ovi': 'ovi', 'pic-muna': 'muna', 'pic-meritahti': 'meritähti' };
 const SHAPE_COLORS = ['punainen', 'sininen', 'keltainen', 'vihrea', 'oranssi', 'violetti', 'vaaleanpunainen'];
 const NUM_WORDS = ['nolla', 'yksi', 'kaksi', 'kolme', 'neljä', 'viisi', 'kuusi', 'seitsemän', 'kahdeksan', 'yhdeksän', 'kymmenen'];
@@ -103,7 +107,16 @@ const SUBJECTS = [
       { id: 'abc7', title: 'Alkukirjain', pic: { pic: 'pic-kissa' }, kind: 'firstLetter', ask: 8, choices: 3 },
       { id: 'abc8', title: 'Sama kirjain', pic: { letter: 'm' }, kind: 'sameLetter', ask: 8, choices: 4 }
     ] },
-  { id: 'numbers', title: 'Numerot',   icon: 'sub-numbers', color: '#2F7BF6', line: 'subj_numbers', soon: true },
+  { id: 'numbers', title: 'Numerot',   icon: 'sub-numbers', color: '#2F7BF6', line: 'subj_numbers', sticker: 'st-numbers',
+    levels: [
+      { id: 'num1', title: '1 2 3', pic: { num: 1 }, kind: 'numbers', nums: [1, 2, 3], ask: 6, first: ['num_intro'] },
+      { id: 'num2', title: '4 5 6', pic: { num: 4 }, kind: 'numbers', nums: [4, 5, 6], ask: 6 },
+      { id: 'num3', title: '7 8 9 10', pic: { num: 7 }, kind: 'numbers', nums: [7, 8, 9, 10], ask: 8 },
+      { id: 'num4', title: 'Nolla', pic: { num: 0 }, kind: 'numbers', nums: [0], ask: 6, all: true },
+      { id: 'num5', title: 'Lasketaan yhdessä', pic: { count: 3, pic: 'pic-omena' }, kind: 'counting', from: 1, to: 5, ask: 6, along: 3, lead: ['num_count'] },
+      { id: 'num6', title: 'Laske itse', pic: { count: 6, pic: 'pic-ankka' }, kind: 'counting', from: 0, to: 10, ask: 6, along: 0, lead: ['num_all'] },
+      { id: 'num7', title: 'Mikä seuraavaksi?', pic: { seq: [1, 2, 3] }, kind: 'next', ask: 6 }
+    ] },
   { id: 'math',    title: 'Laskut',    icon: 'sub-math',    color: '#E8590C', line: 'subj_math',    soon: true },
   { id: 'words',   title: 'Sanat',     icon: 'sub-words',   color: '#9C36B5', line: 'subj_words',   soon: true },
   { id: 'chess',   title: 'Shakki',    icon: 'char-knight', color: '#7E3F15', line: 'subj_chess',   go: 'map' }
@@ -260,6 +273,54 @@ const LearnData = {
     });
     return T;
   },
+  /* ----- numbers ----- */
+  /** Three different numbers 0–10 including `n`, mostly its neighbours. */
+  near(n, lo, hi){
+    const near = [n - 1, n + 1, n - 2, n + 2].filter(x => x >= lo && x <= hi);
+    return this.shuffle([n].concat(this.shuffle(near).slice(0, 2)));
+  },
+  gen_numbers(level){
+    const name = k => 'num_is_' + k;
+    const T = level.nums.map(n => ({ meet: true, say: n === 0 ? [name(n), 'num_zero'] : [name(n)], target: n,
+      cards: [{ key: n, num: n, count: n, pic: n === 0 ? 'pic-kori' : this.pick(COUNT_PICS) }] }));
+    const top = Math.max.apply(null, level.nums);
+    const pool = level.all ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array.from({ length: top }, (_, i) => i + 1);
+    this.targets(level.nums, pool, level.ask).forEach((target, k) => {
+      const mine = level.nums.filter(x => x !== target);
+      const older = pool.filter(x => level.nums.indexOf(x) < 0 && x !== target);
+      const others = this.shuffle(mine).slice(0, 2).concat(this.shuffle(older)).slice(0, k < 2 ? 1 : 2);
+      T.push({ say: ['num_ask_' + target], target, name, cards: this.shuffle([target].concat(others)).map(x => ({ key: x, num: x })) });
+    });
+    return T;
+  },
+  gen_counting(level){
+    /* things to count above, digits below; in the first tasks the owl counts
+       along ("yksi, kaksi, kolme"), later it counts only when the child misses */
+    const range = [];
+    for (let x = level.from; x <= level.to; x++) range.push(x);
+    const T = this.targets(range, range, level.ask).map((n, k) => {
+      const along = k < level.along;
+      return { say: [along ? 'num_touch' : 'num_howmany'], target: n, count: true, countFirst: along,
+               lead: along && k === 0 ? ['num_one_by_one'] : null,
+               prompt: { count: n, pic: n === 0 ? 'pic-kori' : this.pick(COUNT_PICS) },
+               after: 'num_' + n, cards: this.near(n, level.from, level.to).map(x => ({ key: x, num: x })) };
+    });
+    T[0].lead = level.lead.concat(T[0].lead || []);
+    return T;
+  },
+  gen_next(level){
+    let last = null;
+    const T = [];
+    for (let k = 0; k < level.ask; k++){
+      let s;
+      do { s = Math.floor(this.rand() * 8); } while (s + 3 === last);
+      const n = s + 3;
+      last = n;
+      T.push({ say: ['math_next'], target: n, prompt: { seq: [s, s + 1, s + 2] }, after: 'num_' + n,
+               cards: this.near(n, 0, 10).map(x => ({ key: x, num: x })) });
+    }
+    return T;
+  },
   /** Stars for a finished level: few mistakes = three stars. */
   stars(mistakes){ return mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1; },
   /** Every line id the levels can use (tools/test.js checks they all exist). */
@@ -273,6 +334,8 @@ const LearnData = {
     ids.push('sh_things', 'sh_corners', 'sh_sides', 'num_0', 'num_3', 'num_4', 'num_5');
     LETTERS.forEach(l => ids.push('abc_is_' + l.key, 'abc_ask_' + l.key));
     ids.push('abc_intro', 'abc_listen', 'abc_names', 'abc_find', 'abc_first', 'abc_same');
+    for (let n = 0; n <= 10; n++) ids.push('num_' + n, 'num_is_' + n, 'num_ask_' + n);
+    ids.push('num_intro', 'num_zero', 'num_count', 'num_one_by_one', 'num_touch', 'num_howmany', 'num_all', 'math_next');
     return ids;
   }
 };
@@ -310,11 +373,30 @@ const Learn = {
   /** Any card or picture: a tinted object, a shape, a sprite or a digit. */
   art(c){
     if (c.letter) return this.letterArt(c);
+    if (c.seq) return '<span class="seq">' + c.seq.map(x => '<b>' + x + '</b>').join('') + '<b class="seq__q">?</b></span>';
+    if (c.count !== undefined) return (c.num !== undefined ? '<span class="numcard"><span class="digit">' + c.num + '</span>' : '') +
+      this.counted(c.count, c.pic) + (c.num !== undefined ? '</span>' : '');
     if (c.shape) return this.shape(c.shape, c.color);
     if (c.obj) return this.tint(c.color, c.obj);
     if (c.pic) return '<img class="lpic" src="' + this.SPR(c.pic) + '" alt="">';
     if (c.num !== undefined) return '<span class="digit">' + c.num + '</span>';
     return '';
+  },
+  counted(n, pic){
+    if (!n) return '<span class="cnt cnt--0"><img src="' + this.SPR('pic-kori') + '" alt=""></span>';
+    return '<span class="cnt cnt--' + n + '">' + Array.from({ length: n }, () => '<img src="' + this.SPR(pic) + '" alt="">').join('') + '</span>';
+  },
+  /** The owl counts the things above out loud, lighting each one in turn. */
+  async countAloud(tok){
+    const imgs = $$('#quizPrompt .cnt img');
+    if (!imgs.length || $('#quizPrompt .cnt--0')) return tok === this.token;
+    imgs.forEach(im => im.classList.remove('is-on'));
+    for (let k = 0; k < imgs.length; k++){
+      if (tok !== this.token) return false;
+      imgs[k].classList.add('is-on');
+      await this.say('num_' + (k + 1));
+    }
+    return tok === this.token;
   },
   letterArt(c){
     return '<span class="glyph' + (c.pic ? ' glyph--pic' : '') + '"><b>' + LETTER[c.letter].ch + '</b>' +
@@ -393,6 +475,11 @@ const Learn = {
     cards.innerHTML = t.cards.map((c, k) => '<button class="qz__card' + (c.num !== undefined ? ' qz__card--num' : '') + '" data-pick="' + k +
       '" aria-label="' + this.label(c) + '">' + this.art(c) + '</button>').join('');
     this.busy = false;
+    if (t.countFirst){
+      if (!await this.sayAll([].concat(t.lead || []), tok) || !await this.countAloud(tok)) return;
+      if (await this.sayAll(t.say, tok)) this.idle(tok);
+      return;
+    }
     await this.sayAll([].concat(t.lead || [], t.say), tok);
     this.idle(tok);
   },
@@ -431,6 +518,12 @@ const Learn = {
     this.mistakes++; this.tries++;
     btn.classList.remove('is-wrong'); void btn.offsetWidth; btn.classList.add('is-wrong');
     const again = this.tries >= 2 ? (this.showAnswer(), ['show_1']) : t.say;
+    if (t.count){
+      /* a counting task: count them together, then ask again */
+      if (!await this.sayAll(['num_count'], tok) || !await this.countAloud(tok)) return;
+      if (await this.sayAll(again, tok)) this.idle(tok);
+      return;
+    }
     const named = t.name ? [t.name(c.key)] : ['learn_wrong'];
     if (await this.sayAll(named.concat(again), tok)) this.idle(tok);
   },
@@ -469,4 +562,4 @@ const Learn = {
   },
   leave(id){ if (id === 'quiz') this.stop(); }
 };
-if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SHAPES, LETTERS, SUBJECTS, LearnData };
+if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SHAPES, LETTERS, COUNT_PICS, SUBJECTS, LearnData };

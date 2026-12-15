@@ -37,7 +37,7 @@ because nothing is fetched at runtime.
 ## Learning subjects
 
 "Opi" on the home screen opens the subjects: **Värit** (colours), **Muodot**
-(shapes), **Aakkoset** (the ABC), Numerot, Laskut, Sanat (coming: their art and voice lines are ready)
+(shapes), **Aakkoset** (the ABC), **Numerot** (numbers), Laskut, Sanat (coming: their art and voice lines are ready)
 and **Shakki** (the chess lessons). Each subject is a path of levels; a level is
 a row of tasks where the owl asks and the child taps a card.
 
@@ -66,13 +66,19 @@ kirjain (find the same letter among ones that look alike, like b d p r).
 `LETTERS` in `js/learn.js` lists the letters; a test checks that each picture is
 the word the owl says.
 
+Numbers has seven levels: 1 2 3, 4 5 6 and 7 8 9 10 (each digit met with
+that many things, then "Missä on numero kolme?"), Nolla (zero, with an empty
+basket), Lasketaan yhdessä (count up to five; the owl counts along, lighting
+each thing), Laske itse (count up to ten; the owl counts with the child only
+after a miss) and Mikä seuraavaksi? (0 1 2 ?).
+
 The shapes are drawn by the app (`SHAPES` in `js/learn.js`, SVG), so they are
 always exact.
 
 A wrong tap names the colour that was tapped ("Tämä on sininen.") and asks
 again; after two wrong taps, or a long pause, the right card glows. Few
 mistakes give three stars; finishing every level of a subject gives its sticker
-(Värimestari, Muotomestari, Aakkosmestari).
+(Värimestari, Muotomestari, Aakkosmestari, Numeromestari).
 Progress is kept in `Store.d.learn`.
 
 The colours are exact: the `tint-*` sprites are drawn white, and `.tint`

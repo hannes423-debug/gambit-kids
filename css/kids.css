@@ -418,6 +418,27 @@ button:focus-visible, a:focus-visible{ outline:4px solid #fff; outline-offset:3p
 .node__pic--art .glyph b{ font-size:44px; }
 .qz__prompt .glyph{ width:clamp(90px, 26vw, 140px); }
 .qz__prompt .lpic{ width:clamp(100px, 30vw, 160px); height:auto; aspect-ratio:1; object-fit:contain; display:block; }
+.cnt{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; max-width:min(560px, 92vw); }
+.cnt img{ width:clamp(40px, 13vw, 72px); height:clamp(40px, 13vw, 72px); object-fit:contain; transition:transform .2s; }
+.cnt--6 img, .cnt--7 img, .cnt--8 img, .cnt--9 img, .cnt--10 img{ width:clamp(36px, 11vw, 62px); height:clamp(36px, 11vw, 62px); }
+.cnt--6, .cnt--7, .cnt--8, .cnt--9, .cnt--10{ max-width:min(380px, 88vw); }
+.cnt img.is-on{ transform:scale(1.22); filter:drop-shadow(0 0 6px rgba(255,201,60,.95)); }
+.cnt--0 img{ width:clamp(70px, 22vw, 110px); height:auto; }
+.numcard{ display:flex; flex-direction:column; align-items:center; gap:6px; width:100%; }
+.numcard .digit{ aspect-ratio:auto; }
+.numcard .cnt img{ width:clamp(32px, 9vw, 46px); height:clamp(32px, 9vw, 46px); }
+.numcard .cnt--0 img{ width:clamp(64px, 18vw, 96px); height:auto; }
+.numcard .cnt{ max-width:240px; }
+.seq{ display:flex; gap:10px; align-items:center; }
+.seq b{ display:grid; place-items:center; width:clamp(56px, 16vw, 86px); aspect-ratio:1; border-radius:18px; background:#EAF3FF;
+  font-size:clamp(36px, 11vw, 60px); font-weight:900; color:var(--blue-d); box-shadow:inset 0 -4px 0 rgba(28,85,199,.15); }
+.seq b.seq__q{ background:none; border:5px dashed var(--cream-d); color:var(--ink-2); }
+.node__pic--art .digit{ font-size:46px; aspect-ratio:auto; }
+.node__pic--art .cnt img{ width:20px; height:20px; }
+.node__pic--art .cnt{ max-width:64px; gap:2px; }
+.node__pic--art .seq b{ width:20px; font-size:16px; border-radius:6px; }
+.node__pic--art .seq{ gap:2px; }
+.node__pic--art .seq__q{ display:none !important; }
 .qz__prompt .shape{ width:clamp(90px, 26vw, 140px); }
 
 /* a white tint-* sprite in an exact colour: the colour shows through the sprite's

@@ -258,7 +258,7 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
   const objs = new Set(), pics = new Set();
   const SHAPES = get('SHAPES'), LETTERS = get('LETTERS');
   const art = c => { if (c.obj) objs.add(c.obj); if (c.pic) pics.add(c.pic);
-    return (c.obj && COLORS[c.color]) || (c.shape && SHAPES[c.shape] && COLORS[c.color]) || (c.letter && LETTERS.some(l => l.key === c.letter)) || c.pic || typeof c.num === 'number'; };
+    return (c.obj && COLORS[c.color]) || (c.shape && SHAPES[c.shape] && COLORS[c.color]) || (c.letter && LETTERS.some(l => l.key === c.letter)) || (Array.isArray(c.seq) && c.seq.length) || (typeof c.count === 'number' && (c.count === 0 || c.pic)) || c.pic || typeof c.num === 'number'; };
   let n = 0;
   for (const s of SUBJECTS.filter(x => x.levels)){
     for (const l of s.levels){
@@ -284,6 +284,16 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
     }
   }
   ok([...pics].every(spr), 'every picture card has a sprite: ' + [...pics].filter(p => !spr(p)));
+  for (let run = 0; run < 300; run++){
+    const num = SUBJECTS.find(x => x.id === 'numbers');
+    for (const l of num.levels){
+      for (const t of LearnData.tasks(l)){
+        if (t.count) ok(t.prompt.count === t.target && t.target >= l.from && t.target <= l.to, l.id + ': the answer is how many things are shown');
+        if (t.prompt && t.prompt.seq) ok(t.prompt.seq[2] + 1 === t.target, l.id + ': the answer comes next in the row');
+        ok(t.cards.every(c => c.num >= 0 && c.num <= 10), l.id + ': numbers 0-10');
+      }
+    }
+  }
   ok(LETTERS.length === 29, 'the Finnish alphabet has 29 letters');
   for (const l of LETTERS.filter(x => x.pic)){
     const line = Dialogue.byId('abc_is_' + l.key);
