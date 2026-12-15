@@ -16,7 +16,7 @@ const OUT = path.join(ROOT, 'DIALOGUE-FI.md');
 
 const ctx = { console, Math, Date, window: undefined };
 vm.createContext(ctx);
-['dialogue.js', 'dialogue-fi.js', 'lessons.js'].forEach(f => vm.runInContext(fs.readFileSync(K(f), 'utf8'), ctx, { filename: f }));
+['dialogue.js', 'dialogue-fi.js', 'learn-fi.js', 'lessons.js'].forEach(f => vm.runInContext(fs.readFileSync(K(f), 'utf8'), ctx, { filename: f }));
 const get = n => vm.runInContext(n, ctx);
 const Dialogue = get('Dialogue'), LESSONS = get('LESSONS');
 Dialogue.setLanguage('fi');
@@ -128,7 +128,7 @@ w('');
 w('Total: ' + entries.length + ' lines.');
 w('');
 
-const used = new Set();
+const used = new Set(entries.filter(e => e.learn).map(e => e.id));     /* own section below */
 GROUPS.forEach(([title, triggers]) => {
   w('## ' + title);
   w('');
@@ -166,6 +166,23 @@ LESSONS.forEach((l, n) => {
   w('```');
   w('');
 });
+
+const SUBJECT = { general: 'Learning: menu, praise and help', colors: 'Learning: colours', shapes: 'Learning: shapes',
+  abc: 'Learning: the Finnish ABC', numbers: 'Learning: numbers', math: 'Learning: maths', words: 'Learning: first words', chess: 'Learning: chess (subject menu)' };
+const TRIG = { learn_right: 'right answer', learn_wrong: 'wrong answer', learn_praise: 'extra praise', learn_idle: 'child is quiet', learn_done: 'exercise done' };
+w('## The learning subjects (in recording order)');
+w('');
+w('Recorded as one file, in this order (`js/learn-fi.js`). Lines marked [right answer], [wrong answer] and so on are picked at random at that moment; the others are said by the learning screens by id.');
+w('');
+let subj = null;
+entries.filter(e => e.learn).forEach(e => {
+  if (e.subject !== subj){
+    if (subj) { w('```'); w(''); }
+    subj = e.subject; w('### ' + (SUBJECT[subj] || subj)); w(''); w('```');
+  }
+  w(lineOf(e) + (TRIG[e.trigger] ? '   [' + TRIG[e.trigger] + ']' : ''));
+});
+if (subj){ w('```'); w(''); }
 
 const rest = entries.filter(e => !used.has(e.id));
 if (rest.length){

@@ -9,7 +9,7 @@ Each line is `id<TAB>text`. The id is also the name for a recorded voice file
 at random and avoids repeating itself. Notes in [brackets] say which piece or
 situation a line is for.
 
-Total: 175 lines.
+Total: 459 lines.
 
 ## Greetings and starting a game
 
@@ -468,5 +468,338 @@ l7_try	Nyt on kuninkaan vuoro! Vie hänet tähtien luo ja pidä hänet turvassa.
 l7_danger	Katso tarkkaan! Kuningas ei saa mennä ruutuun, jota vastustaja uhkaa. Musta torni vartioi omaa linjaansa. Meidän täytyy löytää turvallinen reitti!   [step 4: Exercise: move the piece to the stars]
 l7_capture	Kuningaskin osaa napata nappuloita! Mutta vain silloin, kun ruutu on turvallinen. Kokeilepa!   [step 5: Exercise: move the piece to the stars]
 l7_test	Viimeinen koe! Vie kuningas tähtien luo, mutta varo vastustajan uhkaamia ruutuja. Sinä pystyt siihen!   [step 6: QUIZ: collect the stars without the dots]
+```
+
+## The learning subjects (in recording order)
+
+Recorded as one file, in this order (`js/learn-fi.js`). Lines marked [right answer], [wrong answer] and so on are picked at random at that moment; the others are said by the learning screens by id.
+
+### Learning: menu, praise and help
+
+```
+hub_1	Huhuu! Mitä opitaan tänään? Valitse kuva!
+hub_2	Mitä haluaisit oppia tänään?
+subj_colors	Värit! Opitaan värejä yhdessä.
+subj_shapes	Muodot! Etsitään erilaisia muotoja.
+subj_abc	Aakkoset! Opitaan kirjaimia.
+subj_numbers	Numerot! Opitaan numeroita ja lasketaan yhdessä.
+subj_math	Laskut! Harjoitellaan yhteen- ja vähennyslaskua.
+subj_words	Ensimmäiset sanat! Opetellaan uusia sanoja.
+subj_chess	Shakki! Opitaan, miten shakkinappulat liikkuvat.
+right_1	Oikein!   [right answer]
+right_2	Hienoa!   [right answer]
+right_3	Juuri niin!   [right answer]
+right_4	Mahtavaa, osasit!   [right answer]
+right_5	Huhuu, oikein meni!   [right answer]
+right_6	Hienosti tehty!   [right answer]
+wrong_1	Ei ihan. Kokeillaan uudestaan!   [wrong answer]
+wrong_2	Melkein! Katso tarkkaan.   [wrong answer]
+wrong_3	Hups! Yritetään vielä kerran.   [wrong answer]
+wrong_4	Ei se mitään. Oppimalla onnistuu!   [wrong answer]
+wrong_5	Mietitäänpä yhdessä.   [wrong answer]
+show_1	Katso, tässä se on!
+listen_1	Kuuntele tarkkaan.
+touch_1	Kosketa oikeaa kuvaa.
+idle_1	Ei kiirettä! Saat miettiä rauhassa.   [child is quiet]
+idle_2	Kuunnellaan ohje vielä kerran!   [child is quiet]
+look_1	Katsopa tätä!
+hint_1	Minulla on pieni vihje!
+replay_1	Jos haluat kuulla uudestaan, kosketa minua.
+done_1	Hienoa työtä! Tehtävä on valmis!   [exercise done]
+star_get	Sait tähden!
+sticker_new	Sait uuden tarran tarrakirjaan!
+praise_1	Olet oppinut paljon!   [extra praise]
+praise_2	Viisasta työtä!   [extra praise]
+praise_3	Pöllömäisen hienoa!   [extra praise]
+next_1	Mitä haluaisit oppia seuraavaksi?
+```
+
+### Learning: colours
+
+```
+col_intro	Opetellaan värejä yksi kerrallaan!
+col_is_punainen	Tämä on punainen.
+col_is_sininen	Tämä on sininen.
+col_is_keltainen	Tämä on keltainen.
+col_is_vihrea	Tämä on vihreä.
+col_is_oranssi	Tämä on oranssi.
+col_is_violetti	Tämä on violetti.
+col_is_vaaleanpunainen	Tämä on vaaleanpunainen.
+col_is_ruskea	Tämä on ruskea.
+col_is_musta	Tämä on musta.
+col_is_valkoinen	Tämä on valkoinen.
+col_is_harmaa	Tämä on harmaa.
+col_ask_punainen	Mikä näistä on punainen?
+col_ask_sininen	Mikä näistä on sininen?
+col_ask_keltainen	Mikä näistä on keltainen?
+col_ask_vihrea	Mikä näistä on vihreä?
+col_ask_oranssi	Mikä näistä on oranssi?
+col_ask_violetti	Mikä näistä on violetti?
+col_ask_vaaleanpunainen	Mikä näistä on vaaleanpunainen?
+col_ask_ruskea	Mikä näistä on ruskea?
+col_ask_musta	Mikä näistä on musta?
+col_ask_valkoinen	Mikä näistä on valkoinen?
+col_ask_harmaa	Mikä näistä on harmaa?
+col_more	Nyt värejä on enemmän. Katso tarkkaan!
+col_things	Etsitään värejä tutuista tavaroista!
+col_same	Löydätkö samanvärisen esineen?
+col_which	Minkä värinen tämä esine on?
+col_mix_intro	Nyt sekoitetaan maalivärejä! Mitä väriä saamme?
+col_mix_oranssi	Kun sekoitamme punaista ja keltaista, saamme oranssia!
+col_mix_vihrea	Kun sekoitamme sinistä ja keltaista, saamme vihreää!
+col_mix_violetti	Kun sekoitamme punaista ja sinistä, saamme violettia!
+col_mix_vaaleanpunainen	Kun sekoitamme punaista ja valkoista, saamme vaaleanpunaista!
+col_mix_harmaa	Kun sekoitamme mustaa ja valkoista, saamme harmaata!
+col_mix_ask	Mitä väriä näistä syntyy?
+```
+
+### Learning: shapes
+
+```
+sh_intro	Opetellaan erilaisia muotoja!
+sh_is_ympyra	Tämä on ympyrä. Se on pyöreä, eikä sillä ole kulmia.
+sh_is_nelio	Tämä on neliö. Sillä on neljä yhtä pitkää sivua ja neljä kulmaa.
+sh_is_kolmio	Tämä on kolmio. Sillä on kolme sivua ja kolme kulmaa.
+sh_is_suorakulmio	Tämä on suorakulmio. Sillä on neljä kulmaa, ja vastakkaiset sivut ovat yhtä pitkät.
+sh_is_soikio	Tämä on soikio. Se on pyöreä ja muistuttaa kananmunaa.
+sh_is_tahti	Tämä on tähti. Siinä on viisi sakaraa.
+sh_is_sydan	Tämä on sydän.
+sh_is_vinonelio	Tämä on vinoneliö. Sillä on neljä yhtä pitkää sivua.
+sh_ask_ympyra	Missä on ympyrä?
+sh_ask_nelio	Missä on neliö?
+sh_ask_kolmio	Missä on kolmio?
+sh_ask_suorakulmio	Missä on suorakulmio?
+sh_ask_soikio	Missä on soikio?
+sh_ask_tahti	Missä on tähti?
+sh_ask_sydan	Missä on sydän?
+sh_ask_vinonelio	Missä on vinoneliö?
+sh_things	Etsitään muotoja tutuista tavaroista!
+sh_obj_ympyra	Mikä näistä on ympyrän muotoinen?
+sh_obj_nelio	Mikä näistä on neliön muotoinen?
+sh_obj_kolmio	Mikä näistä on kolmion muotoinen?
+sh_obj_suorakulmio	Mikä näistä on suorakulmion muotoinen?
+sh_obj_soikio	Mikä näistä on soikion muotoinen?
+sh_obj_tahti	Mikä näistä on tähden muotoinen?
+sh_corners	Montako kulmaa tässä muodossa on?
+sh_sides	Montako sivua tässä muodossa on?
+```
+
+### Learning: the Finnish ABC
+
+```
+abc_intro	Opitaan kirjaimet yksi kerrallaan!
+abc_names	Jokaisella kirjaimella on oma nimensä.
+abc_listen	Kuuntele kirjaimen nimi ja katso, miltä se näyttää.
+abc_which	Mikä kirjain tämä on?
+abc_is_a	Tämä on aa. Aa niin kuin apina!
+abc_is_b	Tämä on bee. Bee niin kuin banaani!
+abc_is_c	Tämä on see. C-kirjainta käytetään esimerkiksi vierasperäisissä sanoissa ja nimissä.
+abc_is_d	Tämä on dee. Dee niin kuin dinosaurus!
+abc_is_e	Tämä on ee. Ee niin kuin etana!
+abc_is_f	Tämä on äf. Äf niin kuin flamingo!
+abc_is_g	Tämä on gee. Gee niin kuin gorilla!
+abc_is_h	Tämä on hoo. Hoo niin kuin hiiri!
+abc_is_i	Tämä on ii. Ii niin kuin iglu!
+abc_is_j	Tämä on jii. Jii niin kuin jänis!
+abc_is_k	Tämä on koo. Koo niin kuin kissa!
+abc_is_l	Tämä on äl. Äl niin kuin lehmä!
+abc_is_m	Tämä on äm. Äm niin kuin mansikka!
+abc_is_n	Tämä on än. Än niin kuin norsu!
+abc_is_o	Tämä on oo. Oo niin kuin omena!
+abc_is_p	Tämä on pee. Pee niin kuin pallo!
+abc_is_q	Tämä on kuu. Q-kirjainta käytetään esimerkiksi vierasperäisissä sanoissa ja nimissä.
+abc_is_r	Tämä on är. Är niin kuin rapu!
+abc_is_s	Tämä on äs. Äs niin kuin siili!
+abc_is_t	Tämä on tee. Tee niin kuin tiikeri!
+abc_is_u	Tämä on uu. Uu niin kuin ufo!
+abc_is_v	Tämä on vee. Vee niin kuin vene!
+abc_is_w	Tämä on kaksoisvee. W-kirjainta käytetään esimerkiksi joissakin nimissä ja vierasperäisissä sanoissa.
+abc_is_x	Tämä on äks. Äks niin kuin röntgenkuvassa näkyvä X-kirjain!
+abc_is_y	Tämä on yy. Yy niin kuin yksisarvinen!
+abc_is_z	Tämä on tseta. Z-kirjainta käytetään esimerkiksi joissakin vierasperäisissä sanoissa.
+abc_is_aa	Tämä on ruotsalainen oo. Å-kirjainta käytetään ruotsinkielisissä sanoissa ja nimissä.
+abc_is_ae	Tämä on ää. Ää niin kuin ämpäri!
+abc_is_oe	Tämä on öö. Öö niin kuin ötökkä!
+abc_ask_a	Missä on aa?
+abc_ask_b	Missä on bee?
+abc_ask_c	Missä on see?
+abc_ask_d	Missä on dee?
+abc_ask_e	Missä on ee?
+abc_ask_f	Missä on äf?
+abc_ask_g	Missä on gee?
+abc_ask_h	Missä on hoo?
+abc_ask_i	Missä on ii?
+abc_ask_j	Missä on jii?
+abc_ask_k	Missä on koo?
+abc_ask_l	Missä on äl?
+abc_ask_m	Missä on äm?
+abc_ask_n	Missä on än?
+abc_ask_o	Missä on oo?
+abc_ask_p	Missä on pee?
+abc_ask_q	Missä on kuu?
+abc_ask_r	Missä on är?
+abc_ask_s	Missä on äs?
+abc_ask_t	Missä on tee?
+abc_ask_u	Missä on uu?
+abc_ask_v	Missä on vee?
+abc_ask_w	Missä on kaksoisvee?
+abc_ask_x	Missä on äks?
+abc_ask_y	Missä on yy?
+abc_ask_z	Missä on tseta?
+abc_ask_aa	Missä on ruotsalainen oo?
+abc_ask_ae	Missä on ää?
+abc_ask_oe	Missä on öö?
+abc_find	Kuunnellaan kirjaimen nimi ja etsitään oikea kirjain!
+abc_first	Millä kirjaimella tämä sana alkaa?
+abc_same	Löydätkö saman kirjaimen?
+abc_read	Luetaan kirjain yhdessä!
+```
+
+### Learning: numbers
+
+```
+num_intro	Opetellaan numeroita!
+num_0	Nolla.
+num_1	Yksi.
+num_2	Kaksi.
+num_3	Kolme.
+num_4	Neljä.
+num_5	Viisi.
+num_6	Kuusi.
+num_7	Seitsemän.
+num_8	Kahdeksan.
+num_9	Yhdeksän.
+num_10	Kymmenen.
+num_is_0	Tämä on numero nolla.
+num_is_1	Tämä on numero yksi.
+num_is_2	Tämä on numero kaksi.
+num_is_3	Tämä on numero kolme.
+num_is_4	Tämä on numero neljä.
+num_is_5	Tämä on numero viisi.
+num_is_6	Tämä on numero kuusi.
+num_is_7	Tämä on numero seitsemän.
+num_is_8	Tämä on numero kahdeksan.
+num_is_9	Tämä on numero yhdeksän.
+num_is_10	Tämä on numero kymmenen.
+num_ask_0	Missä on numero nolla?
+num_ask_1	Missä on numero yksi?
+num_ask_2	Missä on numero kaksi?
+num_ask_3	Missä on numero kolme?
+num_ask_4	Missä on numero neljä?
+num_ask_5	Missä on numero viisi?
+num_ask_6	Missä on numero kuusi?
+num_ask_7	Missä on numero seitsemän?
+num_ask_8	Missä on numero kahdeksan?
+num_ask_9	Missä on numero yhdeksän?
+num_ask_10	Missä on numero kymmenen?
+num_count	Lasketaan yhdessä!
+num_howmany	Montako niitä on?
+num_one_by_one	Lasketaan yksi kerrallaan!
+num_touch	Kosketa numeroa, joka kertoo, montako niitä on.
+num_zero	Nolla tarkoittaa, ettei mitään ole jäljellä.
+num_all	Voitko laskea kaikki esineet?
+```
+
+### Learning: maths
+
+```
+math_add_intro	Nyt opetellaan yhteenlaskua!
+math_add_explain	Yhteenlaskussa lisätään jotain lisää.
+math_add_total	Montako niitä on nyt yhteensä?
+math_plus_explain	Plus tarkoittaa, että lisätään.
+word_plus	Plus.
+word_equals	On yhtä kuin.
+math_add_go	Lasketaan yhteen!
+math_add_ask	Kuinka monta saamme, kun lisäämme nämä yhteen?
+math_sub_intro	Nyt opetellaan vähennyslaskua!
+math_sub_explain	Vähennyslaskussa otetaan jotain pois.
+math_sub_left	Osa lähti pois. Montako jäi jäljelle?
+math_minus_explain	Miinus tarkoittaa, että otetaan pois.
+word_minus	Miinus.
+math_sub_go	Vähennetään!
+math_sub_left_2	Montako jää jäljelle?
+math_look	Katsotaan laskua yhdessä!
+math_touch	Laske ja kosketa oikeaa vastausta.
+math_next	Mikä numero tulee seuraavaksi?
+math_1p1	Kuinka paljon on yksi plus yksi?
+math_2m1	Kuinka paljon on kaksi miinus yksi?
+math_fingers	Voit laskea myös sormilla!
+math_done	Hienoa! Osasit laskea!
+```
+
+### Learning: first words
+
+```
+words_intro	Opetellaan uusia sanoja!
+words_listen_look	Kuuntele sana ja katso kuvaa.
+word_kissa	Kissa.
+word_koira	Koira.
+word_hiiri	Hiiri.
+word_janis	Jänis.
+word_lehma	Lehmä.
+word_hevonen	Hevonen.
+word_kala	Kala.
+word_ankka	Ankka.
+word_siili	Siili.
+word_talo	Talo.
+word_auto	Auto.
+word_pallo	Pallo.
+word_kuu	Kuu.
+word_aurinko	Aurinko.
+word_puu	Puu.
+word_kukka	Kukka.
+word_omena	Omena.
+word_banaani	Banaani.
+word_mansikka	Mansikka.
+word_kenka	Kenkä.
+word_hattu	Hattu.
+word_kirja	Kirja.
+word_vene	Vene.
+word_iglu	Iglu.
+words_find	Kuuntele sana ja etsi oikea kuva.
+words_what	Mikä tässä kuvassa on?
+words_cat	Löydätkö kissan?
+words_dog	Missä on koira?
+words_strawberry	Etsi kuva, jossa on mansikka.
+words_again	Kuunnellaan sana vielä kerran!
+words_read	Luetaan yhdessä!
+words_reads	Mitä tässä lukee?
+words_match	Etsi kuva, joka sopii sanaan.
+words_which	Mikä sana tässä lukee?
+words_letters	Katso kirjaimia tarkkaan!
+words_first	Millä kirjaimella sana alkaa?
+words_you_read	Sinä luit sanan! Hienoa!
+words_can_read	Osaat jo lukea sanoja!
+```
+
+### Learning: chess (subject menu)
+
+```
+chess_intro	Nyt opetellaan shakkia!
+chess_pieces	Shakissa on erilaisia nappuloita.
+chess_moves	Katsotaan, miten nappulat liikkuvat!
+chess_each	Jokaisella nappulalla on oma tapansa liikkua.
+chess_which	Mikä nappula tämä on?
+chess_where	Mihin tämä nappula voi liikkua?
+chess_look	Katso tarkkaan, mihin nappula voi mennä.
+chess_right	Hienoa! Löysit oikean siirron!
+chess_practice	Harjoittelemalla sinusta tulee taitava pelaaja!
+```
+
+### Learning: menu, praise and help
+
+```
+huhuu	Huhuu!
+lets_see	Katsotaanpa!
+think_1	Mietitään yhdessä.
+wow_1	Vau! Mahtavaa!   [extra praise]
+fast_1	Sinä opit nopeasti!   [extra praise]
+again_1	Kokeillaan vielä!
+no_hurry	Ei tarvitse kiirehtiä.   [child is quiet]
+ready_1	Oletko valmis seuraavaan tehtävään?
+what_next	Mitähän seuraavaksi tapahtuu?
+new_task	Uusi tehtävä odottaa!
+thanks_1	Kiitos, kun opit kanssani!
+bye_1	Nähdään taas! Huhuu!
 ```
 

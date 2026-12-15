@@ -126,7 +126,8 @@ const STICKERS = [
   { id: 'st-coin', title: 'Ensimmäinen peli', from: 'game' },
   { id: 'st-medal', title: 'Ensimmäinen matti', from: 'win' },
   { id: 'st-chest', title: 'Viisi peliä', from: 'games5' },
-  { id: 'st-crown', title: 'Shakkimestari', from: 'all' }
+  { id: 'st-crown', title: 'Shakkimestari', from: 'all' },
+  { id: 'st-colors', title: 'Värimestari', from: 'colours' }
 ];
 /* Sticker ids renamed when the second art sheet arrived: old saves are migrated. */
 const STICKER_RENAMES = { coin: 'st-coin', medal: 'st-medal', chest: 'st-chest', 'char-crown': 'st-crown', wB: 'char-bishop' };

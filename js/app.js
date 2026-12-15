@@ -61,6 +61,7 @@ const App = {
   leave(id){
     if (id === 'game' || id === 'lesson') Tutor.unbind();
     if (id === 'lesson'){ Lesson.stop(); Picture.hide(); }
+    Learn.leave(id);
     Voice.stop();
   },
   enter(id){
@@ -69,6 +70,7 @@ const App = {
     if (id === 'home') Home.enter();
     if (id === 'map'){ MapView.render(); Tutor.sayT('map', {}, { force: true }); }
     if (id === 'setup') Tutor.sayT('setup', {}, { force: true });
+    Learn.enter(id);
     if (id === 'stickers'){
       Album.render();
       const empty = !Store.d.stickers.length;
@@ -853,8 +855,11 @@ const Lesson = {
    EVENTS + BOOT
    ------------------------------------------------------------------------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-act],[data-go],[data-lesson],[data-play]');
+  const t = e.target.closest('[data-act],[data-go],[data-lesson],[data-play],[data-subject],[data-level],[data-pick]');
   if (!t) return;
+  if (t.dataset.subject) return Learn.openSubject(t.dataset.subject);
+  if (t.dataset.level) return Learn.start(t.dataset.level);
+  if (t.dataset.pick) return Learn.pick(+t.dataset.pick);
   if (t.dataset.go) return App.show(t.dataset.go);
   if (t.dataset.lesson) return Lesson.start(t.dataset.lesson);
   if (t.dataset.play) return Game.start(t.dataset.play);

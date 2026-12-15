@@ -154,7 +154,7 @@ const hasDialogue = fs.existsSync(K('dialogue-fi.js'));
 if (hasDialogue){
   section('4. Dialogue data');
   ctx.window = undefined;
-  load("dialogue.js", "dialogue-fi.js", "lessons.js");
+  load("dialogue.js", "dialogue-fi.js", "learn-fi.js", "lessons.js");
   const Dialogue = get('Dialogue'), LESSONS = get('LESSONS');
   const entries = Dialogue.all('fi');
   const ids = entries.map(e => e.id);
@@ -239,6 +239,47 @@ if (hasDialogue){
       ok(pos.board[from] && Rules.isW(pos.board[from]), l.id + ' step ' + n + ' piece is white');
     });
   }
+}
+
+if (hasDialogue && fs.existsSync(K('learn.js'))){
+  section('6. Learning subjects');
+  load('learn.js');
+  const Dialogue = get('Dialogue'), LearnData = get('LearnData'), SUBJECTS = get('SUBJECTS'), COLORS = get('COLORS'), STICKERS = get('STICKERS');
+  const spr = n => fs.existsSync(path.join(ROOT, 'assets', 'sprites', n + '.png'));
+  const missingLines = LearnData.lineIds().filter(id => !Dialogue.byId(id));
+  ok(!missingLines.length, 'every learning line exists: ' + missingLines.join(', '));
+  for (const s of SUBJECTS){
+    ok(spr(s.icon), s.id + ' icon exists');
+    if (s.sticker){
+      ok(spr(s.sticker), s.id + ' sticker picture exists');
+      ok(STICKERS.some(x => x.id === s.sticker), s.id + ' sticker is in the sticker book');
+    }
+  }
+  const objs = new Set();
+  let n = 0;
+  for (const s of SUBJECTS.filter(x => x.levels)){
+    for (const l of s.levels){
+      for (let run = 0; run < 200; run++){          /* the tasks are random: try many */
+        const T = LearnData.tasks(l);
+        ok(T.length >= 4, l.id + ' has tasks');
+        for (const t of T){
+          n++;
+          const cols = t.cards.map(c => c.color);
+          ok(cols.indexOf(t.target) >= 0, l.id + ': the answer is among the cards');
+          ok(new Set(cols).size === cols.length, l.id + ': no two cards have the same colour');
+          ok(cols.every(c => COLORS[c]), l.id + ': known colours');
+          ok(t.say.concat(t.lead || [], t.after || []).every(id => Dialogue.byId(id)), l.id + ': lines exist ' + t.say);
+          t.cards.forEach(c => objs.add(c.obj));
+          if (t.prompt) objs.add(t.prompt.obj);
+        }
+        for (let k = l.colors ? l.colors.length + 1 : 1; k < T.length; k++)
+          ok(T[k].target !== T[k - 1].target || T[k].mix, l.id + ': the same answer is not asked twice in a row');
+      }
+    }
+  }
+  ok([...objs].every(o => spr('tint-' + o)), 'every colourable object has a sprite: ' + [...objs].filter(o => !spr('tint-' + o)));
+  ok(LearnData.stars(0) === 3 && LearnData.stars(3) === 2 && LearnData.stars(9) === 1, 'stars follow the mistakes');
+  console.log('  ' + n + ' random tasks checked');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
