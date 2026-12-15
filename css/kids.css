@@ -410,6 +410,14 @@ button:focus-visible, a:focus-visible{ outline:4px solid #fff; outline-offset:3p
 .qz__card .lpic{ display:block; width:100%; max-width:100%; height:auto; aspect-ratio:1; object-fit:contain; }
 .digit{ display:grid; place-items:center; width:100%; aspect-ratio:1; font-size:clamp(56px, 17vw, 110px); font-weight:900; line-height:1;
   color:var(--blue-d); text-shadow:0 4px 0 rgba(28,85,199,.2); }
+.glyph{ display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; aspect-ratio:1; }
+.glyph b{ font-size:clamp(64px, 20vw, 130px); font-weight:900; line-height:1; color:var(--green-d); text-shadow:0 4px 0 rgba(30,143,57,.2); }
+.qz__cards--3 .glyph b, .qz__cards--4 .glyph b{ font-size:clamp(48px, 15vw, 110px); }
+.glyph--pic b{ font-size:clamp(56px, 16vw, 110px); }
+.glyph--pic .lpic{ width:55%; height:auto; aspect-ratio:1; object-fit:contain; }
+.node__pic--art .glyph b{ font-size:44px; }
+.qz__prompt .glyph{ width:clamp(90px, 26vw, 140px); }
+.qz__prompt .lpic{ width:clamp(100px, 30vw, 160px); height:auto; aspect-ratio:1; object-fit:contain; display:block; }
 .qz__prompt .shape{ width:clamp(90px, 26vw, 140px); }
 
 /* a white tint-* sprite in an exact colour: the colour shows through the sprite's

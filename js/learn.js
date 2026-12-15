@@ -1,7 +1,7 @@
 "use strict";
 /* ===========================================================================
-   LEARNING SUBJECTS: colours and shapes (built), ABC, numbers, maths, first
-   words (coming), and chess (the existing lessons).
+   LEARNING SUBJECTS: colours, shapes and the ABC (built), numbers, maths,
+   first words (coming), and chess (the existing lessons).
 
    Screens: #learn (the subjects), #path (one subject's levels), #quiz (a level).
    A level is a list of tasks; every task is "the owl asks, the child taps one
@@ -12,6 +12,7 @@
      { key, shape, color }  a shape the app draws (SVG), so it is always exact
      { key, pic }           a picture sprite (pic-*)
      { key, num }           a big digit
+     { key, letter, pic? }  a big letter (with the picture of its word)
    and the task's `target` is the key of the right card.
    ========================================================================= */
 
@@ -49,6 +50,27 @@ const SHAPES = {
   sydan:       { name: 'sydän', svg: '<path d="M50 88 C20 66 6 50 6 32 C6 18 17 9 29 9 C39 9 46 15 50 23 C54 15 61 9 71 9 C83 9 94 18 94 32 C94 50 80 66 50 88 Z"/>' },
   vinonelio:   { name: 'vinoneliö', svg: '<polygon points="50,5 85,50 50,95 15,50"/>', corners: 4, sides: 4 }
 };
+/* The Finnish alphabet. `key` is the id part of its lines (abc_is_<key>,
+   abc_ask_<key>); `pic` is the picture of a word that starts with it ("K niin
+   kuin kissa"). The rare letters (C Q W X Z Å) have no picture. */
+const LETTERS = [
+  { key: 'a', ch: 'A', pic: 'pic-apina', word: 'apina' }, { key: 'b', ch: 'B', pic: 'pic-banaani', word: 'banaani' },
+  { key: 'c', ch: 'C' }, { key: 'd', ch: 'D', pic: 'pic-dinosaurus', word: 'dinosaurus' },
+  { key: 'e', ch: 'E', pic: 'pic-etana', word: 'etana' }, { key: 'f', ch: 'F', pic: 'pic-flamingo', word: 'flamingo' },
+  { key: 'g', ch: 'G', pic: 'pic-gorilla', word: 'gorilla' }, { key: 'h', ch: 'H', pic: 'pic-hiiri', word: 'hiiri' },
+  { key: 'i', ch: 'I', pic: 'pic-iglu', word: 'iglu' }, { key: 'j', ch: 'J', pic: 'pic-janis', word: 'jänis' },
+  { key: 'k', ch: 'K', pic: 'pic-kissa', word: 'kissa' }, { key: 'l', ch: 'L', pic: 'pic-lehma', word: 'lehmä' },
+  { key: 'm', ch: 'M', pic: 'pic-mansikka', word: 'mansikka' }, { key: 'n', ch: 'N', pic: 'pic-norsu', word: 'norsu' },
+  { key: 'o', ch: 'O', pic: 'pic-omena', word: 'omena' }, { key: 'p', ch: 'P', pic: 'pic-pallo', word: 'pallo' },
+  { key: 'q', ch: 'Q' }, { key: 'r', ch: 'R', pic: 'pic-rapu', word: 'rapu' },
+  { key: 's', ch: 'S', pic: 'pic-siili', word: 'siili' }, { key: 't', ch: 'T', pic: 'pic-tiikeri', word: 'tiikeri' },
+  { key: 'u', ch: 'U', pic: 'pic-ufo', word: 'ufo' }, { key: 'v', ch: 'V', pic: 'pic-vene', word: 'vene' },
+  { key: 'w', ch: 'W' }, { key: 'x', ch: 'X' },
+  { key: 'y', ch: 'Y', pic: 'pic-yksisarvinen', word: 'yksisarvinen' }, { key: 'z', ch: 'Z' },
+  { key: 'aa', ch: 'Å' }, { key: 'ae', ch: 'Ä', pic: 'pic-ampari', word: 'ämpäri' }, { key: 'oe', ch: 'Ö', pic: 'pic-otokka', word: 'ötökkä' }
+];
+const LETTER = {};
+LETTERS.forEach(l => { LETTER[l.key] = l; });
 const PIC_NAMES = { 'pic-kello': 'kello', 'pic-lahja': 'lahjapaketti', 'pic-pizza': 'pizzapala', 'pic-ovi': 'ovi', 'pic-muna': 'muna', 'pic-meritahti': 'meritähti' };
 const SHAPE_COLORS = ['punainen', 'sininen', 'keltainen', 'vihrea', 'oranssi', 'violetti', 'vaaleanpunainen'];
 const NUM_WORDS = ['nolla', 'yksi', 'kaksi', 'kolme', 'neljä', 'viisi', 'kuusi', 'seitsemän', 'kahdeksan', 'yhdeksän', 'kymmenen'];
@@ -70,7 +92,17 @@ const SUBJECTS = [
       { id: 'sh4', title: 'Muodot tavaroissa', pic: { pic: 'pic-lahja' }, kind: 'objects', ask: 6, choices: 3 },
       { id: 'sh5', title: 'Kulmat ja sivut', pic: { shape: 'nelio', color: 'vihrea' }, kind: 'count', ask: 6 }
     ] },
-  { id: 'abc',     title: 'Aakkoset',  icon: 'sub-abc',     color: '#4CAF50', line: 'subj_abc',     soon: true },
+  { id: 'abc',     title: 'Aakkoset',  icon: 'sub-abc',     color: '#4CAF50', line: 'subj_abc',     sticker: 'st-abc',
+    levels: [
+      { id: 'abc1', title: 'A B C D E', pic: { letter: 'a' }, kind: 'letters', letters: ['a', 'b', 'c', 'd', 'e'], first: ['abc_intro', 'abc_listen'] },
+      { id: 'abc2', title: 'F G H I J', pic: { letter: 'f' }, kind: 'letters', letters: ['f', 'g', 'h', 'i', 'j'], first: ['abc_names'] },
+      { id: 'abc3', title: 'K L M N O', pic: { letter: 'k' }, kind: 'letters', letters: ['k', 'l', 'm', 'n', 'o'] },
+      { id: 'abc4', title: 'P Q R S T', pic: { letter: 'p' }, kind: 'letters', letters: ['p', 'q', 'r', 's', 't'] },
+      { id: 'abc5', title: 'U V W X Y', pic: { letter: 'u' }, kind: 'letters', letters: ['u', 'v', 'w', 'x', 'y'] },
+      { id: 'abc6', title: 'Z Å Ä Ö', pic: { letter: 'oe' }, kind: 'letters', letters: ['z', 'aa', 'ae', 'oe'] },
+      { id: 'abc7', title: 'Alkukirjain', pic: { pic: 'pic-kissa' }, kind: 'firstLetter', ask: 8, choices: 3 },
+      { id: 'abc8', title: 'Sama kirjain', pic: { letter: 'm' }, kind: 'sameLetter', ask: 8, choices: 4 }
+    ] },
   { id: 'numbers', title: 'Numerot',   icon: 'sub-numbers', color: '#2F7BF6', line: 'subj_numbers', soon: true },
   { id: 'math',    title: 'Laskut',    icon: 'sub-math',    color: '#E8590C', line: 'subj_math',    soon: true },
   { id: 'words',   title: 'Sanat',     icon: 'sub-words',   color: '#9C36B5', line: 'subj_words',   soon: true },
@@ -106,7 +138,7 @@ const LearnData = {
       `name(key)` gives the line that names a card the child tapped by mistake. */
   tasks(level){
     const T = this['gen_' + level.kind](level);
-    if (level.first) T[0].lead = [level.first].concat(T[0].lead || []);
+    if (level.first) T[0].lead = [].concat(level.first, T[0].lead || []);
     return T;
   },
   gen_learn(level){
@@ -188,6 +220,46 @@ const LearnData = {
     }
     return T;
   },
+  /* ----- the ABC ----- */
+  gen_letters(level){
+    /* meet each letter with its picture, then "Missä on koo?" among the level's
+       letters and, now and then, letters from earlier levels */
+    const name = k => 'abc_is_' + k;
+    const T = level.letters.map(k => ({ meet: true, say: [name(k)], target: k, cards: [{ key: k, letter: k, pic: LETTER[k].pic }] }));
+    const upto = LETTERS.findIndex(l => l.key === level.letters[level.letters.length - 1]) + 1;
+    const pool = LETTERS.slice(0, upto).map(l => l.key);
+    this.targets(level.letters, level.letters, level.ask || 6).forEach((target, k) => {
+      const mine = level.letters.filter(x => x !== target);
+      const older = pool.filter(x => level.letters.indexOf(x) < 0);
+      const others = this.shuffle(mine).slice(0, k < 2 ? 1 : 2).concat(k >= 3 && older.length ? [this.pick(older)] : []);
+      T.push({ say: ['abc_ask_' + target], target, name, cards: this.shuffle([target].concat(others)).map(x => ({ key: x, letter: x })) });
+    });
+    T[level.letters.length].lead = ['abc_find'];
+    return T;
+  },
+  gen_firstLetter(level){
+    /* a picture above; which letter does its word start with? */
+    const withPic = LETTERS.filter(l => l.pic).map(l => l.key);
+    const T = this.targets(withPic, withPic, level.ask).map(target => ({
+      say: ['abc_first'], target, prompt: { pic: LETTER[target].pic }, after: 'abc_is_' + target, name: k => 'abc_is_' + k,
+      cards: this.choose(withPic, level.choices, target).map(x => ({ key: x, letter: x }))
+    }));
+    return T;
+  },
+  gen_sameLetter(level){
+    /* a letter above; find the same one among letters that look alike */
+    const LOOKALIKE = [['b', 'd', 'p', 'r'], ['m', 'n', 'w', 'v'], ['o', 'q', 'c', 'oe'], ['a', 'ae', 'aa', 'h'], ['e', 'f', 'l', 't'],
+                       ['u', 'v', 'y', 'w'], ['k', 'x', 'z', 'y'], ['i', 'j', 'l', 't'], ['s', 'z', 'g', 'c']];
+    const all = LETTERS.map(l => l.key);
+    const T = this.targets(all, all, level.ask).map(target => {
+      const group = LOOKALIKE.find(g => g.indexOf(target) >= 0) || [];
+      const near = this.shuffle(group.filter(x => x !== target)).slice(0, level.choices - 1);
+      const fill = this.shuffle(all.filter(x => x !== target && near.indexOf(x) < 0)).slice(0, level.choices - 1 - near.length);
+      return { say: ['abc_same'], target, prompt: { letter: target }, name: k => 'abc_is_' + k,
+               cards: this.shuffle([target].concat(near, fill)).map(x => ({ key: x, letter: x })) };
+    });
+    return T;
+  },
   /** Stars for a finished level: few mistakes = three stars. */
   stars(mistakes){ return mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1; },
   /** Every line id the levels can use (tools/test.js checks they all exist). */
@@ -199,6 +271,8 @@ const LearnData = {
     ids.push('col_more', 'col_things', 'col_same', 'col_mix_intro', 'col_mix_ask');
     Object.keys(SHAPES).forEach(s => { ids.push('sh_is_' + s, 'sh_ask_' + s); if (SHAPES[s].obj) ids.push('sh_obj_' + s); });
     ids.push('sh_things', 'sh_corners', 'sh_sides', 'num_0', 'num_3', 'num_4', 'num_5');
+    LETTERS.forEach(l => ids.push('abc_is_' + l.key, 'abc_ask_' + l.key));
+    ids.push('abc_intro', 'abc_listen', 'abc_names', 'abc_find', 'abc_first', 'abc_same');
     return ids;
   }
 };
@@ -235,13 +309,19 @@ const Learn = {
   },
   /** Any card or picture: a tinted object, a shape, a sprite or a digit. */
   art(c){
+    if (c.letter) return this.letterArt(c);
     if (c.shape) return this.shape(c.shape, c.color);
     if (c.obj) return this.tint(c.color, c.obj);
     if (c.pic) return '<img class="lpic" src="' + this.SPR(c.pic) + '" alt="">';
     if (c.num !== undefined) return '<span class="digit">' + c.num + '</span>';
     return '';
   },
+  letterArt(c){
+    return '<span class="glyph' + (c.pic ? ' glyph--pic' : '') + '"><b>' + LETTER[c.letter].ch + '</b>' +
+      (c.pic ? '<img class="lpic" src="' + this.SPR(c.pic) + '" alt="">' : '') + '</span>';
+  },
   label(c){
+    if (c.letter) return LETTER[c.letter].ch;
     if (c.shape) return SHAPES[c.shape].name;
     if (c.obj) return COLORS[c.color].name;
     if (c.num !== undefined) return NUM_WORDS[c.num];
@@ -389,4 +469,4 @@ const Learn = {
   },
   leave(id){ if (id === 'quiz') this.stop(); }
 };
-if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SHAPES, SUBJECTS, LearnData };
+if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SHAPES, LETTERS, SUBJECTS, LearnData };

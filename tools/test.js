@@ -256,9 +256,9 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
     }
   }
   const objs = new Set(), pics = new Set();
-  const SHAPES = get('SHAPES');
+  const SHAPES = get('SHAPES'), LETTERS = get('LETTERS');
   const art = c => { if (c.obj) objs.add(c.obj); if (c.pic) pics.add(c.pic);
-    return (c.obj && COLORS[c.color]) || (c.shape && SHAPES[c.shape] && COLORS[c.color]) || c.pic || typeof c.num === 'number'; };
+    return (c.obj && COLORS[c.color]) || (c.shape && SHAPES[c.shape] && COLORS[c.color]) || (c.letter && LETTERS.some(l => l.key === c.letter)) || c.pic || typeof c.num === 'number'; };
   let n = 0;
   for (const s of SUBJECTS.filter(x => x.levels)){
     for (const l of s.levels){
@@ -284,6 +284,11 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
     }
   }
   ok([...pics].every(spr), 'every picture card has a sprite: ' + [...pics].filter(p => !spr(p)));
+  ok(LETTERS.length === 29, 'the Finnish alphabet has 29 letters');
+  for (const l of LETTERS.filter(x => x.pic)){
+    const line = Dialogue.byId('abc_is_' + l.key);
+    ok(line && line.text.toLowerCase().indexOf(l.word) >= 0, 'the picture of ' + l.ch + ' (' + l.word + ') is the word the owl says');
+  }
   const sh = get('SHAPES');
   ok(sh.kolmio.corners === 3 && sh.nelio.sides === 4 && sh.ympyra.corners === 0, 'corner and side counts');
   ok([...objs].every(o => spr('tint-' + o)), 'every colourable object has a sprite: ' + [...objs].filter(o => !spr('tint-' + o)));
