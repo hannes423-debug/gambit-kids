@@ -94,6 +94,47 @@ RECTS3 = {
     'app-icon': (1258, 622, 1526, 908),
 }
 
+# Fourth and fifth sheets: the learning subjects (colours, shapes, ABC,
+# numbers, maths, first words). tint-* objects are drawn white: the app
+# colours them exactly (see LEARN.md). pic-* are named by their Finnish word
+# (ä -> a, ö -> o).
+SRC4 = os.path.join(ROOT, 'assets', 'source', 'sprite-sheet-4.png')
+RECTS4 = {
+    'sub-colors': (42, 9, 262, 225), 'sub-shapes': (302, 9, 525, 225), 'sub-abc': (563, 10, 780, 226),
+    'sub-numbers': (810, 8, 1029, 223), 'sub-math': (1062, 8, 1282, 223), 'sub-words': (1305, 8, 1531, 223),
+    'st-colors': (20, 216, 277, 467), 'st-shapes': (275, 221, 539, 467), 'st-abc': (531, 216, 753, 470),
+    'st-numbers': (780, 221, 1024, 471), 'st-math': (1028, 220, 1271, 470),
+    'st-words': (1306, 221, 1527, 474), 'tint-balloon': (61, 461, 172, 623),
+    'tint-car': (226, 485, 422, 615), 'tint-shirt': (470, 474, 644, 618),
+    'tint-crayon': (647, 485, 751, 618), 'tint-splat': (791, 468, 955, 622),
+    'tint-pot': (990, 464, 1147, 618), 'tint-flower': (1180, 465, 1302, 627),
+    'tint-umbrella': (1330, 472, 1498, 625), 'pic-apina': (9, 608, 163, 763),
+    'pic-banaani': (157, 630, 287, 743), 'pic-dinosaurus': (291, 603, 454, 758),
+    'pic-etana': (456, 630, 596, 755), 'pic-flamingo': (614, 612, 710, 758),
+    'pic-gorilla': (717, 613, 864, 757), 'pic-norsu': (866, 615, 1024, 755),
+    'pic-omena': (1030, 633, 1132, 746), 'pic-pallo': (1138, 630, 1256, 747),
+    'pic-rapu': (1264, 633, 1398, 747), 'pic-siili': (1404, 626, 1534, 747),
+    'pic-tiikeri': (4, 752, 138, 865), 'pic-ufo': (152, 756, 272, 855), 'pic-vene': (284, 770, 420, 852),
+    'pic-yksisarvinen': (436, 747, 543, 868), 'pic-ampari': (534, 752, 633, 863),
+    'pic-otokka': (644, 760, 753, 858), 'pic-koira': (755, 744, 873, 875), 'pic-kala': (887, 753, 1000, 858),
+    'pic-talo': (1010, 749, 1126, 861), 'pic-auto': (1119, 759, 1261, 855),
+    'pic-kuu': (1286, 741, 1387, 845), 'pic-aurinko': (1409, 741, 1527, 855), 'pic-puu': (4, 865, 118, 995),
+    'pic-kukka': (121, 878, 195, 984), 'pic-kenka': (196, 891, 290, 978), 'pic-hattu': (286, 888, 413, 979),
+    'pic-kirja': (407, 883, 506, 981), 'pic-ankka': (507, 881, 597, 980), 'pic-kello': (595, 874, 706, 986),
+    'pic-lahja': (703, 873, 806, 989), 'pic-pizza': (808, 879, 898, 990), 'pic-ovi': (896, 875, 964, 986),
+    'pic-muna': (966, 892, 1036, 979), 'pic-meritahti': (1030, 880, 1134, 982),
+    'owl-sign': (1121, 847, 1329, 1024), 'owl-stand': (1353, 842, 1525, 1019),
+}
+# a neighbour's edge still inside these boxes
+KEEP = {'pic-aurinko': 0.05, 'pic-kuu': 0.05}
+SRC5 = os.path.join(ROOT, 'assets', 'source', 'sprite-sheet-5.png')
+RECTS5 = {
+    'pic-hiiri': (36, 58, 386, 471), 'pic-iglu': (387, 109, 808, 457), 'pic-janis': (816, 21, 1130, 479),
+    'pic-kissa': (1164, 45, 1522, 476), 'pic-lehma': (22, 535, 440, 970),
+    'pic-mansikka': (448, 538, 765, 944), 'pic-kori': (791, 612, 1155, 925),
+    'owl-point': (1150, 510, 1532, 985),
+}
+
 def key_magenta(img):
     """Soft key: alpha from how magenta a pixel is, then remove the magenta
     that anti-aliased edges were blended with."""
@@ -182,6 +223,11 @@ def main():
         for name, r in RECTS3.items():
             crop = sheet3.crop(r)
             made[name] = key_magenta(crop) if name in OPAQUE else clean(key_magenta(crop), 0.002 if name == 'owl-sleepy' else 0.012)
+    for src, rects in ((SRC4, RECTS4), (SRC5, RECTS5)):
+        if os.path.exists(src):
+            sheet_n = Image.open(src)
+            for name, r in rects.items():
+                made[name] = clean(key_magenta(sheet_n.crop(r)), KEEP.get(name, 0.012))
     if 'app-icon' in made:
         icon = made['app-icon']
         for size in (192, 512):
