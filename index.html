@@ -29,10 +29,55 @@
         <div class="bubble is-hidden" data-bubble role="status" aria-live="polite"><p data-bubble-text>Hei!</p></div>
       </div>
       <div class="home__btns">
-        <button class="bigbtn bigbtn--learn" data-go="map"><img src="assets/sprites/char-pawn.png" alt=""><span>Opi</span></button>
+        <button class="bigbtn bigbtn--learn" data-go="learn"><img src="assets/sprites/char-pawn.png" alt=""><span>Opi</span></button>
         <button class="bigbtn bigbtn--play" data-go="setup"><img src="assets/sprites/char-knight.png" alt=""><span>Pelaa</span></button>
         <button class="bigbtn bigbtn--stickers" data-go="stickers"><img src="assets/sprites/chest.png" alt=""><span>Tarrat</span></button>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= LEARNING: SUBJECTS ================= -->
+  <section class="scr scr--scene" id="learn" data-screen="learn">
+    <header class="top">
+      <button class="round" data-act="back" aria-label="Takaisin"><img src="assets/sprites/ic-home.png" alt=""></button>
+      <div class="top__title">Mitä opitaan?</div>
+      <div class="starcount"><img src="assets/sprites/star.png" alt=""><span data-stars>0</span></div>
+    </header>
+    <div class="coach coach--dock">
+      <img class="owl" data-owl src="assets/sprites/owl-neutral.png" alt="Pöllö-ope">
+      <div class="bubble is-hidden" data-bubble role="status" aria-live="polite"><p data-bubble-text></p></div>
+    </div>
+    <div class="scroll"><div class="subjects" id="learnList"></div></div>
+  </section>
+
+  <!-- ================= LEARNING: ONE SUBJECT'S LEVELS ================= -->
+  <section class="scr scr--scene" id="path" data-screen="path">
+    <header class="top">
+      <button class="round" data-act="back" aria-label="Takaisin"><img src="assets/sprites/ic-home.png" alt=""></button>
+      <div class="top__title" id="pathTitle">Värit</div>
+      <div class="starcount"><img src="assets/sprites/star.png" alt=""><span data-stars>0</span></div>
+    </header>
+    <div class="coach coach--dock">
+      <img class="owl" data-owl src="assets/sprites/owl-neutral.png" alt="Pöllö-ope">
+      <div class="bubble is-hidden" data-bubble role="status" aria-live="polite"><p data-bubble-text></p></div>
+    </div>
+    <div class="scroll"><div class="map" id="pathList"></div></div>
+  </section>
+
+  <!-- ================= LEARNING: A LEVEL (the owl asks, the child taps a card) ================= -->
+  <section class="scr scr--scene scr--scene-soft" id="quiz" data-screen="quiz">
+    <header class="top">
+      <button class="round" data-act="back" aria-label="Takaisin"><img src="assets/sprites/ic-home.png" alt=""></button>
+      <div class="top__title" id="quizTitle">Värit</div>
+      <div class="qz__dots" id="quizDots"></div>
+    </header>
+    <div class="coach coach--dock">
+      <img class="owl" data-owl src="assets/sprites/owl-neutral.png" alt="Pöllö-ope">
+      <div class="bubble is-hidden" data-bubble role="status" aria-live="polite"><p data-bubble-text></p></div>
+    </div>
+    <div class="qz">
+      <div class="qz__prompt" id="quizPrompt" hidden></div>
+      <div class="qz__cards" id="quizCards"></div>
     </div>
   </section>
 
@@ -179,10 +224,12 @@
 <script src="js/diagnose.js"></script>
 <script src="js/dialogue.js"></script>
 <script src="js/dialogue-fi.js"></script>
+<script src="js/learn-fi.js"></script>
 <script src="js/audio-fi.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/board.js"></script>
 <script src="js/tutor.js"></script>
+<script src="js/learn.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

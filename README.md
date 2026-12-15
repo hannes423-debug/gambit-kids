@@ -34,6 +34,34 @@ thresholds, edit `Lesson.TEST_MISTAKES` and `Lesson.TEST_STALLS` in `js/app.js`.
 It is plain HTML, CSS and JS with no build step. It also works from `file://`,
 because nothing is fetched at runtime.
 
+## Learning subjects
+
+"Opi" on the home screen opens the subjects: **Värit** (colours), Muodot,
+Aakkoset, Numerot, Laskut, Sanat (coming: their art and voice lines are ready)
+and **Shakki** (the chess lessons). Each subject is a path of levels; a level is
+a row of tasks where the owl asks and the child taps a card.
+
+Colours has five levels:
+1. Perusvärit: red, blue, yellow and green, one at a time, then two choices.
+2. Lisää värejä: orange, purple, pink and brown.
+3. Black, white and grey, with three choices from all eleven colours.
+4. Colours on objects, including "find the thing with the same colour".
+5. Mixing paint: red + yellow = ?
+
+A wrong tap names the colour that was tapped ("Tämä on sininen.") and asks
+again; after two wrong taps, or a long pause, the right card glows. Few
+mistakes give three stars; finishing every level gives the Värimestari sticker.
+Progress is kept in `Store.d.learn`.
+
+The colours are exact: the `tint-*` sprites are drawn white, and `.tint`
+(CSS mask + multiply) paints them in the colour from `COLORS` in `js/learn.js`.
+Letters, digits and shapes will be drawn by the app in the same spirit, never
+taken from generated art.
+
+`js/learn.js` holds the subjects, levels and task generator (`LearnData`,
+tested in `tools/test.js`); `js/learn-fi.js` holds the 284 learning lines in
+recording order.
+
 ## Files
 
 | File | What it is |
