@@ -258,7 +258,7 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
   const objs = new Set(), pics = new Set();
   const SHAPES = get('SHAPES'), LETTERS = get('LETTERS');
   const art = c => { if (c.obj) objs.add(c.obj); if (c.pic) pics.add(c.pic);
-    return (c.obj && COLORS[c.color]) || (c.shape && SHAPES[c.shape] && COLORS[c.color]) || (c.letter && LETTERS.some(l => l.key === c.letter)) || (Array.isArray(c.seq) && c.seq.length) || (typeof c.count === 'number' && (c.count === 0 || c.pic)) || c.pic || typeof c.num === 'number'; };
+    return (c.obj && COLORS[c.color]) || (c.shape && SHAPES[c.shape] && COLORS[c.color]) || (c.letter && LETTERS.some(l => l.key === c.letter)) || (Array.isArray(c.seq) && c.seq.length) || (Array.isArray(c.sum) && c.sum.length === 3) || typeof c.word === 'string' || (typeof c.count === 'number' && (c.count === 0 || c.pic)) || c.pic || typeof c.num === 'number'; };
   let n = 0;
   for (const s of SUBJECTS.filter(x => x.levels)){
     for (const l of s.levels){
@@ -273,7 +273,7 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
           ok(new Set(keys).size === keys.length, l.id + ': no two cards are the same');
           ok(t.cards.every(art), l.id + ': every card can be drawn');
           if (t.prompt) ok(art(t.prompt), l.id + ': the prompt can be drawn');
-          ok(t.say.concat(t.lead || [], t.after || []).every(id => Dialogue.byId(id)), l.id + ': lines exist ' + t.say);
+          ok(t.say.concat(t.lead || [], t.after || [], t.afterAll || []).every(id => Dialogue.byId(id)), l.id + ': lines exist ' + t.say);
           if (t.name) ok(t.cards.every(c => Dialogue.byId(t.name(c.key))), l.id + ': every card can be named');
           if (t.after && /^num_/.test(t.after)) ok(t.after === 'num_' + t.target, l.id + ': the number said is the answer');
         }
@@ -294,6 +294,18 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
       }
     }
   }
+  for (let run = 0; run < 300; run++){
+    for (const l of SUBJECTS.find(x => x.id === 'math').levels){
+      for (const t of LearnData.tasks(l)){
+        const [x, op, y] = t.prompt.sum;
+        ok((op === '+' ? x + y : x - y) === t.target, l.id + ': the answer is the sum');
+        ok(t.target >= 0 && t.target <= l.max && x <= l.max && y >= 1, l.id + ': numbers stay within 0-' + l.max);
+        ok(t.afterAll[4] === 'num_' + t.target, l.id + ': the owl reads the right sum');
+      }
+    }
+  }
+  const WORDS = get('WORDS');
+  ok(Object.keys(WORDS).every(w => spr('pic-' + w) && Dialogue.byId('word_' + w)), 'every word has its picture and its recording');
   ok(LETTERS.length === 29, 'the Finnish alphabet has 29 letters');
   for (const l of LETTERS.filter(x => x.pic)){
     const line = Dialogue.byId('abc_is_' + l.key);

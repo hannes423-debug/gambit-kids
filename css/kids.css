@@ -439,6 +439,31 @@ button:focus-visible, a:focus-visible{ outline:4px solid #fff; outline-offset:3p
 .node__pic--art .seq b{ width:20px; font-size:16px; border-radius:6px; }
 .node__pic--art .seq{ gap:2px; }
 .node__pic--art .seq__q{ display:none !important; }
+.eq{ display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:nowrap; }
+.eq .cnt{ max-width:min(200px, 30vw); }
+.eq .cnt img{ width:clamp(30px, 9vw, 50px); height:clamp(30px, 9vw, 50px); }
+.eq > .cnt:only-of-type{ max-width:min(260px, 52vw); }
+.cnt img.is-gone{ opacity:.35; filter:grayscale(.6); position:relative; }
+.cnt img.is-gone{ background:linear-gradient(45deg, transparent 46%, var(--red) 46%, var(--red) 54%, transparent 54%); border-radius:8px; }
+.eq--num{ align-items:flex-start; }
+.eq__n{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+.eq__n .n{ font-size:clamp(44px, 13vw, 72px); font-weight:900; line-height:1; color:var(--blue-d); }
+.eq__n .cnt{ max-width:clamp(90px, 26vw, 140px); gap:2px; }
+.eq__n .cnt img{ width:clamp(18px, 5vw, 28px); height:clamp(18px, 5vw, 28px); }
+.eq--num .qz__op{ margin-top:clamp(4px, 2vw, 14px); }
+.eq--num .qz__q{ width:clamp(56px, 15vw, 84px); font-size:clamp(34px, 10vw, 52px); }
+.eq .qz__q{ width:clamp(56px, 15vw, 84px); font-size:clamp(34px, 10vw, 52px); }
+.word{ display:grid; place-items:center; width:100%; min-height:1.6em; font-size:clamp(26px, 7.5vw, 44px); font-weight:900; letter-spacing:2px;
+  color:var(--ink); }
+.word--sm{ font-size:clamp(18px, 5vw, 28px); min-height:0; }
+.wordcard{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
+.wordcard .lpic{ width:80%; height:auto; aspect-ratio:1; object-fit:contain; }
+.qz__prompt .word{ font-size:clamp(40px, 12vw, 68px); padding:0 10px; }
+.qz__cards .word{ aspect-ratio:2/1; font-size:clamp(20px, 5.6vw, 34px); letter-spacing:1px; }
+.node__pic--art .word{ font-size:15px; letter-spacing:0; }
+.node__pic--art .eq__n .n{ font-size:20px; } .node__pic--art .eq__n .cnt{ display:none; }
+.node__pic--art .eq .qz__op{ font-size:16px; margin:0; } .node__pic--art .eq .qz__q{ display:none; }
+.node__pic--art .eq{ gap:1px; flex-wrap:nowrap; }
 .qz__prompt .shape{ width:clamp(90px, 26vw, 140px); }
 
 /* a white tint-* sprite in an exact colour: the colour shows through the sprite's

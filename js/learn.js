@@ -1,7 +1,7 @@
 "use strict";
 /* ===========================================================================
-   LEARNING SUBJECTS: colours, shapes, the ABC and numbers (built), maths and
-   first words (coming), and chess (the existing lessons).
+   LEARNING SUBJECTS: colours, shapes, the ABC, numbers, maths and first
+   words, and chess (the existing lessons).
 
    Screens: #learn (the subjects), #path (one subject's levels), #quiz (a level).
    A level is a list of tasks; every task is "the owl asks, the child taps one
@@ -14,7 +14,9 @@
      { key, num }           a big digit
      { key, letter, pic? }  a big letter (with the picture of its word)
      { count, pic, num? }   that many things to count (a digit too on a "meet" card)
-     { seq }                a row of numbers ending in "?" 
+     { seq }                a row of numbers ending in "?"
+     { sum:[a,op,b], look } a sum, drawn with things, digits, or both
+     { word, pic? }         a written word (under its picture on a "meet" card)
    and the task's `target` is the key of the right card.
    ========================================================================= */
 
@@ -73,6 +75,14 @@ const LETTERS = [
 ];
 const LETTER = {};
 LETTERS.forEach(l => { LETTER[l.key] = l; });
+/* First words: the key is the id part of its line (word_<key>). Horse
+   (hevonen) is recorded but has no picture yet, so it is left out. */
+const WORDS = {
+  kissa: 'KISSA', koira: 'KOIRA', hiiri: 'HIIRI', janis: 'JÄNIS', lehma: 'LEHMÄ', kala: 'KALA', ankka: 'ANKKA', siili: 'SIILI',
+  omena: 'OMENA', banaani: 'BANAANI', mansikka: 'MANSIKKA', talo: 'TALO', auto: 'AUTO', pallo: 'PALLO', kuu: 'KUU',
+  aurinko: 'AURINKO', puu: 'PUU', kukka: 'KUKKA', kenka: 'KENKÄ', hattu: 'HATTU', kirja: 'KIRJA', vene: 'VENE', iglu: 'IGLU'
+};
+const WORD_ASK = { kissa: 'words_cat', koira: 'words_dog', mansikka: 'words_strawberry' };   /* own questions for these */
 /* Things to count (picture sprites). */
 const COUNT_PICS = ['pic-omena', 'pic-mansikka', 'pic-ankka', 'pic-kala', 'pic-kukka', 'pic-pallo', 'pic-otokka', 'pic-meritahti'];
 const PIC_NAMES = { 'pic-kello': 'kello', 'pic-lahja': 'lahjapaketti', 'pic-pizza': 'pizzapala', 'pic-ovi': 'ovi', 'pic-muna': 'muna', 'pic-meritahti': 'meritähti' };
@@ -117,8 +127,23 @@ const SUBJECTS = [
       { id: 'num6', title: 'Laske itse', pic: { count: 6, pic: 'pic-ankka' }, kind: 'counting', from: 0, to: 10, ask: 6, along: 0, lead: ['num_all'] },
       { id: 'num7', title: 'Mikä seuraavaksi?', pic: { seq: [1, 2, 3] }, kind: 'next', ask: 6 }
     ] },
-  { id: 'math',    title: 'Laskut',    icon: 'sub-math',    color: '#E8590C', line: 'subj_math',    soon: true },
-  { id: 'words',   title: 'Sanat',     icon: 'sub-words',   color: '#9C36B5', line: 'subj_words',   soon: true },
+  { id: 'math',    title: 'Laskut',    icon: 'sub-math',    color: '#E8590C', line: 'subj_math',    sticker: 'st-math', done: 'math_done',
+    levels: [
+      { id: 'm1', title: 'Yhteenlasku', pic: { pic: 'pic-kori' }, kind: 'sum', op: '+', max: 5, look: 'pics', ask: 6, first: ['math_add_intro', 'math_add_explain'] },
+      { id: 'm2', title: 'Plus-laskut', pic: { sum: [1, '+', 1] }, kind: 'sum', op: '+', max: 10, look: 'both', ask: 6, first: ['math_plus_explain'], opener: { a: 1, b: 1, say: 'math_1p1' } },
+      { id: 'm3', title: 'Vähennyslasku', pic: { pic: 'pic-omena' }, kind: 'sum', op: '-', max: 5, look: 'pics', ask: 6, first: ['math_sub_intro', 'math_sub_explain'] },
+      { id: 'm4', title: 'Miinus-laskut', pic: { sum: [2, '-', 1] }, kind: 'sum', op: '-', max: 10, look: 'both', ask: 6, first: ['math_minus_explain'], opener: { a: 2, b: 1, say: 'math_2m1' } },
+      { id: 'm5', title: 'Sekaisin', pic: { sum: [3, '+', 2] }, kind: 'sum', op: 'mix', max: 10, look: 'digits', ask: 8, first: ['math_look'] }
+    ] },
+  { id: 'words',   title: 'Sanat',     icon: 'sub-words',   color: '#9C36B5', line: 'subj_words',   sticker: 'st-words',
+    levels: [
+      { id: 'w1', title: 'Eläimet', pic: { pic: 'pic-koira' }, kind: 'words', words: ['kissa', 'koira', 'hiiri', 'janis', 'lehma'], ask: 6, first: ['words_intro', 'words_listen_look'] },
+      { id: 'w2', title: 'Lisää sanoja', pic: { pic: 'pic-mansikka' }, kind: 'words', words: ['kala', 'ankka', 'siili', 'omena', 'banaani', 'mansikka'], ask: 6 },
+      { id: 'w3', title: 'Ulkona', pic: { pic: 'pic-aurinko' }, kind: 'words', words: ['talo', 'auto', 'pallo', 'kuu', 'aurinko', 'puu', 'kukka'], ask: 7 },
+      { id: 'w4', title: 'Tavaroita', pic: { pic: 'pic-hattu' }, kind: 'words', words: ['kenka', 'hattu', 'kirja', 'vene', 'iglu'], ask: 6 },
+      { id: 'w5', title: 'Lue sana', pic: { word: 'KALA' }, kind: 'read', ask: 8, first: ['words_read'] },
+      { id: 'w6', title: 'Mikä sana?', pic: { word: 'KUU' }, kind: 'pickWord', ask: 8 }
+    ] },
   { id: 'chess',   title: 'Shakki',    icon: 'char-knight', color: '#7E3F15', line: 'subj_chess',   go: 'map' }
 ];
 
@@ -321,6 +346,73 @@ const LearnData = {
     }
     return T;
   },
+  /* ----- maths ----- */
+  /** One sum: { a, op, b, r }, with every number 0–max and no negatives. */
+  sum(op, max, lo){
+    for (;;){
+      if (op === '+'){
+        const a = 1 + Math.floor(this.rand() * (max - 1)), b = 1 + Math.floor(this.rand() * (max - a));
+        if (a + b <= max && a + b >= (lo || 2)) return { a, op, b, r: a + b };
+      } else {
+        const a = 2 + Math.floor(this.rand() * (max - 1)), b = 1 + Math.floor(this.rand() * (a - 1));
+        if (b < a && a <= max) return { a, op, b, r: a - b };
+      }
+    }
+  },
+  gen_sum(level){
+    const T = [];
+    let last = null;
+    for (let k = 0; k < level.ask; k++){
+      const op = level.op === 'mix' ? (k % 2 ? '-' : '+') : level.op;
+      let s;
+      if (k === 0 && level.opener) s = { a: level.opener.a, op, b: level.opener.b, r: op === '+' ? level.opener.a + level.opener.b : level.opener.a - level.opener.b };
+      else do { s = this.sum(op, level.max); } while (s.r === last);
+      last = s.r;
+      const pics = level.look === 'pics';
+      const ask = k === 0 && level.opener ? level.opener.say
+        : op === '+' ? (pics ? 'math_add_total' : this.pick(['math_add_ask', 'math_touch']))
+                     : (pics ? 'math_sub_left' : this.pick(['math_sub_left_2', 'math_touch']));
+      T.push({ say: [ask], target: s.r, prompt: { sum: [s.a, op, s.b], look: level.look, pic: this.pick(COUNT_PICS) },
+               /* then the whole sum out loud: "kaksi plus kolme on yhtä kuin viisi" */
+               afterAll: ['num_' + s.a, op === '+' ? 'word_plus' : 'word_minus', 'num_' + s.b, 'word_equals', 'num_' + s.r],
+               cards: this.near(s.r, 0, level.max).map(x => ({ key: x, num: x })) });
+    }
+    if (level.op !== 'mix') T[Math.min(2, T.length - 1)].lead = [level.op === '+' ? 'math_add_go' : 'math_sub_go'];
+    else T[3].lead = ['math_fingers'];
+    return T;
+  },
+  /* ----- first words ----- */
+  gen_words(level){
+    /* meet each word (its picture and the word written under it), then
+       "listen and find the picture" */
+    const name = k => 'word_' + k;
+    const T = level.words.map(w => ({ meet: true, say: [name(w)], target: w, cards: [{ key: w, pic: 'pic-' + w, word: WORDS[w] }] }));
+    this.targets(level.words, level.words, level.ask).forEach((target, k) => {
+      T.push({ say: [WORD_ASK[target] || name(target)], target, name,
+               cards: this.choose(level.words, k < 2 ? 2 : 3, target).map(w => ({ key: w, pic: 'pic-' + w })) });
+    });
+    T[level.words.length].lead = ['words_find'];
+    return T;
+  },
+  gen_read(level){
+    /* a written word: which picture is it? (read first, then hear it) */
+    const all = Object.keys(WORDS).filter(w => WORDS[w].length <= 5);
+    return this.targets(all, all, level.ask).map((target, k) => ({
+      say: [k % 2 ? 'words_match' : 'words_reads'], target, prompt: { word: WORDS[target] }, after: 'word_' + target, read: true,
+      cards: this.choose(all, 3, target).map(w => ({ key: w, pic: 'pic-' + w }))
+    }));
+  },
+  gen_pickWord(level){
+    /* a picture: which of the written words is it? */
+    const all = Object.keys(WORDS);
+    return this.targets(all, all, level.ask).map(target => {
+      /* look-alike words when possible: the same first letter or length */
+      const alike = this.shuffle(all.filter(w => w !== target && (WORDS[w][0] === WORDS[target][0] || WORDS[w].length === WORDS[target].length)));
+      const others = alike.concat(this.shuffle(all.filter(w => w !== target && alike.indexOf(w) < 0))).slice(0, 2);
+      return { say: ['words_what'], target, prompt: { pic: 'pic-' + target }, after: 'word_' + target, read: true,
+               cards: this.shuffle([target].concat(others)).map(w => ({ key: w, word: WORDS[w] })) };
+    });
+  },
   /** Stars for a finished level: few mistakes = three stars. */
   stars(mistakes){ return mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1; },
   /** Every line id the levels can use (tools/test.js checks they all exist). */
@@ -336,6 +428,12 @@ const LearnData = {
     ids.push('abc_intro', 'abc_listen', 'abc_names', 'abc_find', 'abc_first', 'abc_same');
     for (let n = 0; n <= 10; n++) ids.push('num_' + n, 'num_is_' + n, 'num_ask_' + n);
     ids.push('num_intro', 'num_zero', 'num_count', 'num_one_by_one', 'num_touch', 'num_howmany', 'num_all', 'math_next');
+    ids.push('math_add_intro', 'math_add_explain', 'math_add_total', 'math_plus_explain', 'word_plus', 'word_equals', 'math_add_go', 'math_add_ask',
+             'math_sub_intro', 'math_sub_explain', 'math_sub_left', 'math_minus_explain', 'word_minus', 'math_sub_go', 'math_sub_left_2',
+             'math_look', 'math_touch', 'math_1p1', 'math_2m1', 'math_fingers', 'math_done');
+    Object.keys(WORDS).forEach(w => ids.push('word_' + w));
+    ids.push('words_intro', 'words_listen_look', 'words_find', 'words_cat', 'words_dog', 'words_strawberry', 'words_read', 'words_reads',
+             'words_match', 'words_what', 'words_letters', 'words_you_read', 'words_can_read');
     return ids;
   }
 };
@@ -373,6 +471,9 @@ const Learn = {
   /** Any card or picture: a tinted object, a shape, a sprite or a digit. */
   art(c){
     if (c.letter) return this.letterArt(c);
+    if (c.sum) return this.sumArt(c);
+    if (c.word && !c.pic) return '<span class="word">' + c.word + '</span>';
+    if (c.word && c.pic) return '<span class="wordcard"><img class="lpic" src="' + this.SPR(c.pic) + '" alt=""><span class="word word--sm">' + c.word + '</span></span>';
     if (c.seq) return '<span class="seq">' + c.seq.map(x => '<b>' + x + '</b>').join('') + '<b class="seq__q">?</b></span>';
     if (c.count !== undefined) return (c.num !== undefined ? '<span class="numcard"><span class="digit">' + c.num + '</span>' : '') +
       this.counted(c.count, c.pic) + (c.num !== undefined ? '</span>' : '');
@@ -381,6 +482,19 @@ const Learn = {
     if (c.pic) return '<img class="lpic" src="' + this.SPR(c.pic) + '" alt="">';
     if (c.num !== undefined) return '<span class="digit">' + c.num + '</span>';
     return '';
+  },
+  /** A sum: things (look 'pics'), digits with things under them ('both'), or digits only. */
+  sumArt(c){
+    const [a, op, b] = c.sum, look = c.look || 'digits', minus = op === '-';
+    const opSign = '<b class="qz__op">' + (minus ? '−' : '+') + '</b>', eq = '<b class="qz__op">=</b><span class="qz__q">?</span>';
+    if (look === 'pics' && !minus) return '<span class="eq">' + this.counted(a, c.pic) + opSign + this.counted(b, c.pic) + eq + '</span>';
+    if (look === 'pics'){
+      /* b of the a things are leaving: faded and crossed out */
+      const imgs = Array.from({ length: a }, (_, k) => '<img src="' + this.SPR(c.pic) + '" alt=""' + (k >= a - b ? ' class="is-gone"' : '') + '>').join('');
+      return '<span class="eq"><span class="cnt cnt--' + a + '">' + imgs + '</span>' + eq + '</span>';
+    }
+    const col = (n, gone) => '<span class="eq__n"><b class="n">' + n + '</b>' + (look === 'both' ? this.counted(n, c.pic) : '') + '</span>';
+    return '<span class="eq eq--num">' + col(a) + opSign + col(b) + eq + '</span>';
   },
   counted(n, pic){
     if (!n) return '<span class="cnt cnt--0"><img src="' + this.SPR('pic-kori') + '" alt=""></span>';
@@ -507,7 +621,8 @@ const Learn = {
       this.busy = true;
       btn.classList.add('is-right');
       $$('#quizCards .qz__card').forEach(b => { if (b !== btn) b.classList.add('is-out'); });
-      if (t.after) await this.sayAll([t.after].concat(t.cards.length > 1 && t.after.startsWith('num_') ? ['learn_right'] : []), tok);
+      if (t.afterAll) await this.sayAll(t.afterAll.concat(['learn_right']), tok);
+      else if (t.after) await this.sayAll([t.after].concat(t.cards.length > 1 && (t.after.startsWith('num_') || t.read) ? [t.read && Math.random() < 0.4 ? 'words_you_read' : 'learn_right'] : []), tok);
       else await this.sayAll([!t.meet && Math.random() < 0.2 ? 'learn_praise' : 'learn_right'], tok);
       if (tok !== this.token) return;
       this.i++;
@@ -524,7 +639,7 @@ const Learn = {
       if (await this.sayAll(again, tok)) this.idle(tok);
       return;
     }
-    const named = t.name ? [t.name(c.key)] : ['learn_wrong'];
+    const named = t.name ? [t.name(c.key)] : t.read ? ['words_letters'] : ['learn_wrong'];
     if (await this.sayAll(named.concat(again), tok)) this.idle(tok);
   },
   async finish(){
@@ -538,7 +653,7 @@ const Learn = {
     const all = s.levels.every(x => Store.d.learn[x.id]);
     const got = all && s.sticker ? Store.giveSticker(s.sticker) : false;
     this.dots();
-    this.say(got ? 'sticker_new' : 'done_1', { sticky: true });
+    this.say(got ? 'sticker_new' : (s.done || 'done_1'), { sticky: true });
     const nextLevel = s.levels[s.levels.indexOf(l) + 1];
     const v = await Party.open({
       pic: got ? s.sticker : 'st-' + s.id, title: 'Hienoa!', stars,
@@ -562,4 +677,4 @@ const Learn = {
   },
   leave(id){ if (id === 'quiz') this.stop(); }
 };
-if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SHAPES, LETTERS, COUNT_PICS, SUBJECTS, LearnData };
+if (typeof module !== 'undefined') module.exports = { COLORS, MIXES, SHAPES, LETTERS, COUNT_PICS, WORDS, SUBJECTS, LearnData };
