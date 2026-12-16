@@ -294,6 +294,7 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
       }
     }
   }
+  const { sumAudio } = require(K('audio-sums.js'));
   for (let run = 0; run < 300; run++){
     for (const l of SUBJECTS.find(x => x.id === 'math').levels){
       for (const t of LearnData.tasks(l)){
@@ -301,6 +302,10 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
         ok((op === '+' ? x + y : x - y) === t.target, l.id + ': the answer is the sum');
         ok(t.target >= 0 && t.target <= l.max && x <= l.max && y >= 1, l.id + ': numbers stay within 0-' + l.max);
         ok(t.afterAll[4] === 'num_' + t.target, l.id + ': the owl reads the right sum');
+        const sa = sumAudio[t.sumKey];
+        ok(sa && fs.existsSync(path.join(ROOT, 'assets', 'audio', sa.file)) &&
+           sa.text.toLowerCase().replace('.', '') === t.afterAll.map(id => Dialogue.byId(id).text.replace(/[.!]/g, '').toLowerCase()).join(' '),
+           l.id + ': the joined clip for ' + t.sumKey + ' exists and says the sum');
       }
     }
   }

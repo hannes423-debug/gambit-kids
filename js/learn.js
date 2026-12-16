@@ -383,7 +383,7 @@ const LearnData = {
       const ask = k === 0 && level.opener ? level.opener.say
         : op === '+' ? (pics ? 'math_add_total' : this.pick(['math_add_ask', 'math_touch']))
                      : (pics ? 'math_sub_left' : this.pick(['math_sub_left_2', 'math_touch']));
-      T.push({ say: [ask], target: s.r, prompt: { sum: [s.a, op, s.b], look: level.look, pic: this.pick(COUNT_PICS) },
+      T.push({ say: [ask], target: s.r, sumKey: s.a + (op === '+' ? 'p' : 'm') + s.b, prompt: { sum: [s.a, op, s.b], look: level.look, pic: this.pick(COUNT_PICS) },
                /* then the whole sum out loud: "kaksi plus kolme on yhtä kuin viisi" */
                afterAll: ['num_' + s.a, op === '+' ? 'word_plus' : 'word_minus', 'num_' + s.b, 'word_equals', 'num_' + s.r],
                cards: this.near(s.r, 0, level.max).map(x => ({ key: x, num: x })) });
@@ -458,10 +458,35 @@ const Learn = {
       has been heard: the clip's length, or a reading-time estimate. */
   say(idOrTrigger, opts){
     const e = Dialogue.byId(idOrTrigger) ? Dialogue.line(idOrTrigger) : Dialogue.pick(idOrTrigger);
+    return this.speak(e, opts);
+  },
+  /** Show and speak an entry; resolve when the clip has really ended (not
+      on a timer, which cut lines short while a clip was still loading),
+      then leave a short breath before the next line. */
+  speak(e, opts){
     if (!e) return Promise.resolve();
     Tutor.say(e, Object.assign({ force: true }, opts || {}));
-    const ms = e.dur ? e.dur * 1000 + 250 : Math.min(5000, 900 + e.text.length * 55);
-    return new Promise(r => setTimeout(r, Voice.enabled ? ms : Math.min(ms, 1200)));
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const est = e.dur ? e.dur * 1000 + 250 : Math.min(5000, 900 + e.text.length * 55);
+    if (!Voice.enabled) return wait(Math.min(est, 1200));
+    if (e.audio && e.dur && Voice.current) return Voice.whenDone(e.dur * 1000 + 3000).then(() => wait(200));
+    return wait(est);
+  },
+  /** The joined clip for a sum ("kaksi plus kolme on yhtä kuin viisi"). */
+  sumLine(key){
+    const a = typeof sumAudio !== 'undefined' && sumAudio[key];
+    return a ? { id: 'sum_' + key, text: a.text, audio: a.file, dur: a.dur, expression: 'happy', priority: 4, learn: true } : null;
+  },
+  /** Fetch the level's recorded lines before they are needed. */
+  preload(){
+    const files = [];
+    const add = id => { const e = Dialogue.byId(id) && Dialogue.line(id); if (e && e.audio) files.push(e.audio); };
+    this.tasks.forEach(t => {
+      [].concat(t.lead || [], t.say || [], t.after || []).forEach(add);
+      const s = t.sumKey && this.sumLine(t.sumKey);
+      if (s) files.push(s.audio); else (t.afterAll || []).forEach(add);
+    });
+    Voice.preload(files);
   },
   async sayAll(ids, tok){
     for (const id of ids){
@@ -574,6 +599,7 @@ const Learn = {
     if (!l) return;
     this.level = l;
     this.tasks = LearnData.tasks(l);
+    this.preload();
     this.i = 0; this.mistakes = 0;
     App.show('quiz');
     $('#quizTitle').textContent = l.title;
@@ -632,7 +658,9 @@ const Learn = {
       this.busy = true;
       btn.classList.add('is-right');
       $$('#quizCards .qz__card').forEach(b => { if (b !== btn) b.classList.add('is-out'); });
-      if (t.afterAll) await this.sayAll(t.afterAll.concat(['learn_right']), tok);
+      const joined = t.sumKey && Voice.enabled && this.sumLine(t.sumKey);
+      if (joined){ await this.speak(joined); await this.sayAll(['learn_right'], tok); }
+      else if (t.afterAll) await this.sayAll(t.afterAll.concat(['learn_right']), tok);
       else if (t.after) await this.sayAll([t.after].concat(t.cards.length > 1 && (t.after.startsWith('num_') || t.read) ? [t.read && Math.random() < 0.4 ? 'words_you_read' : 'learn_right'] : []), tok);
       else await this.sayAll([!t.meet && Math.random() < 0.2 ? 'learn_praise' : 'learn_right'], tok);
       if (tok !== this.token) return;
