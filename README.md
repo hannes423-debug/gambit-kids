@@ -54,7 +54,7 @@ Shapes has five levels too:
 2. Lisää muotoja: rectangle, oval, star.
 3. Sydän ja vinoneliö, with up to four cards from all eight shapes.
 4. Muodot tavaroissa: a shape is shown, the child finds the thing with that
-   shape (clock, gift box, pizza slice, door, egg, starfish).
+   shape (clock, gift box, pizza slice, door, egg, starfish, heart cushion, kite).
 5. Kulmat ja sivut: how many corners or sides; the cards are digits and the owl
    says the answer as a number word.
 
@@ -66,11 +66,12 @@ kirjain (find the same letter among ones that look alike, like b d p r).
 `LETTERS` in `js/learn.js` lists the letters; a test checks that each picture is
 the word the owl says.
 
-Numbers has seven levels: 1 2 3, 4 5 6 and 7 8 9 10 (each digit met with
+Numbers has eight levels: 1 2 3, 4 5 6 and 7 8 9 10 (each digit met with
 that many things, then "Missä on numero kolme?"), Nolla (zero, with an empty
 basket), Lasketaan yhdessä (count up to five; the owl counts along, lighting
 each thing), Laske itse (count up to ten; the owl counts with the child only
-after a miss) and Mikä seuraavaksi? (0 1 2 ?).
+after a miss), Mikä seuraavaksi? (0 1 2 ?) and Sormilla (a hand shows one to
+five fingers: how many?).
 
 Maths has five levels: Yhteenlasku (adding things, up to five: 🍓🍓 + 🍓 = ?),
 Plus-laskut (digits with little pictures under them, up to ten), Vähennyslasku
@@ -82,8 +83,7 @@ kuin viisi".
 Words has six levels: four groups of words (Eläimet, Lisää sanoja, Ulkona,
 Tavaroita), each word first met as its picture and written word, then "listen
 and find the picture"; Lue sana (a written word: which picture?) and Mikä sana?
-(a picture: which written word? the other words look alike). Horse (hevonen) is
-recorded but waits for its picture. `WORDS` in `js/learn.js` lists the words.
+(a picture: which written word? the other words look alike).  `WORDS` in `js/learn.js` lists the words.
 
 The shapes are drawn by the app (`SHAPES` in `js/learn.js`, SVG), so they are
 always exact.

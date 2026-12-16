@@ -135,13 +135,20 @@ RECTS5 = {
     'owl-point': (1150, 510, 1532, 985),
 }
 
-def key_magenta(img):
+SRC6 = os.path.join(ROOT, 'assets', 'source', 'sprite-sheet-6.png')
+RECTS6 = {
+    'pic-hevonen': (20, 15, 485, 485), 'hand-1': (515, 50, 750, 460), 'hand-2': (875, 45, 1105, 460),
+    'hand-3': (1240, 40, 1485, 465), 'hand-4': (80, 535, 380, 965), 'hand-5': (415, 535, 750, 955),
+    'pic-tyyny': (785, 595, 1200, 940), 'pic-leija': (1210, 505, 1532, 995),
+}
+
+def key_magenta(img, hi=245):
     """Soft key: alpha from how magenta a pixel is, then remove the magenta
     that anti-aliased edges were blended with."""
     a = np.array(img.convert('RGB')).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     m = np.minimum(r, b) - g
-    alpha = np.clip(1 - (m - 40) / (245 - 40), 0, 1)
+    alpha = np.clip(1 - (m - 40) / (hi - 40), 0, 1)
     mag = np.array([252., 2., 252.])
     safe = np.maximum(alpha, 1e-3)[..., None]
     rgb = np.clip((a - (1 - alpha)[..., None] * mag) / safe, 0, 255)
@@ -223,11 +230,12 @@ def main():
         for name, r in RECTS3.items():
             crop = sheet3.crop(r)
             made[name] = key_magenta(crop) if name in OPAQUE else clean(key_magenta(crop), 0.002 if name == 'owl-sleepy' else 0.012)
-    for src, rects in ((SRC4, RECTS4), (SRC5, RECTS5)):
+    # sheet 6's magenta is darker and noisier (down to 203 on the key scale)
+    for src, rects, hi in ((SRC4, RECTS4, 245), (SRC5, RECTS5, 245), (SRC6, RECTS6, 198)):
         if os.path.exists(src):
             sheet_n = Image.open(src)
             for name, r in rects.items():
-                made[name] = clean(key_magenta(sheet_n.crop(r)), KEEP.get(name, 0.012))
+                made[name] = clean(key_magenta(sheet_n.crop(r), hi), KEEP.get(name, 0.012))
     if 'app-icon' in made:
         icon = made['app-icon']
         for size in (192, 512):
