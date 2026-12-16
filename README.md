@@ -36,9 +36,9 @@ because nothing is fetched at runtime.
 
 ## Learning subjects
 
-"Opi" on the home screen opens the subjects: **Värit** (colours), Muodot,
-Aakkoset, Numerot, Laskut, Sanat (coming: their art and voice lines are ready)
-and **Shakki** (the chess lessons). Each subject is a path of levels; a level is
+"Opi" on the home screen opens the subjects: **Värit** (colours), **Muodot**
+(shapes), **Aakkoset** (the ABC), **Numerot** (numbers), **Laskut**
+(maths), **Sanat** (first words) and **Shakki** (the chess lessons). Each subject is a path of levels; a level is
 a row of tasks where the owl asks and the child taps a card.
 
 Colours has five levels:
@@ -48,9 +48,51 @@ Colours has five levels:
 4. Colours on objects, including "find the thing with the same colour".
 5. Mixing paint: red + yellow = ?
 
+Shapes has five levels too:
+1. Ympyrä, neliö ja kolmio: meet the three, then find them (all cards in one
+   colour, so only the shape tells them apart).
+2. Lisää muotoja: rectangle, oval, star.
+3. Sydän ja vinoneliö, with up to four cards from all eight shapes.
+4. Muodot tavaroissa: a shape is shown, the child finds the thing with that
+   shape (clock, gift box, pizza slice, door, egg, starfish).
+5. Kulmat ja sivut: how many corners or sides; the cards are digits and the owl
+   says the answer as a number word.
+
+The ABC has eight levels: six that teach the 29 Finnish letters in groups
+(A–E, F–J, K–O, P–T, U–Y, Z Å Ä Ö), each letter with the picture of its word
+("Koo niin kuin kissa!"; the rare letters C Q W X Z Å have none), then
+Alkukirjain (a picture: which letter does its word start with?) and Sama
+kirjain (find the same letter among ones that look alike, like b d p r).
+`LETTERS` in `js/learn.js` lists the letters; a test checks that each picture is
+the word the owl says.
+
+Numbers has seven levels: 1 2 3, 4 5 6 and 7 8 9 10 (each digit met with
+that many things, then "Missä on numero kolme?"), Nolla (zero, with an empty
+basket), Lasketaan yhdessä (count up to five; the owl counts along, lighting
+each thing), Laske itse (count up to ten; the owl counts with the child only
+after a miss) and Mikä seuraavaksi? (0 1 2 ?).
+
+Maths has five levels: Yhteenlasku (adding things, up to five: 🍓🍓 + 🍓 = ?),
+Plus-laskut (digits with little pictures under them, up to ten), Vähennyslasku
+(some of the things leave, faded and crossed out: how many are left?),
+Miinus-laskut (up to ten) and Sekaisin (plus and minus mixed, digits only).
+After each right answer the owl reads the whole sum: "kaksi plus kolme on yhtä
+kuin viisi".
+
+Words has six levels: four groups of words (Eläimet, Lisää sanoja, Ulkona,
+Tavaroita), each word first met as its picture and written word, then "listen
+and find the picture"; Lue sana (a written word: which picture?) and Mikä sana?
+(a picture: which written word? the other words look alike). Horse (hevonen) is
+recorded but waits for its picture. `WORDS` in `js/learn.js` lists the words.
+
+The shapes are drawn by the app (`SHAPES` in `js/learn.js`, SVG), so they are
+always exact.
+
 A wrong tap names the colour that was tapped ("Tämä on sininen.") and asks
 again; after two wrong taps, or a long pause, the right card glows. Few
-mistakes give three stars; finishing every level gives the Värimestari sticker.
+mistakes give three stars; finishing every level of a subject gives its sticker
+(Värimestari, Muotomestari, Aakkosmestari, Numeromestari, Laskumestari,
+Sanamestari).
 Progress is kept in `Store.d.learn`.
 
 The colours are exact: the `tint-*` sprites are drawn white, and `.tint`
