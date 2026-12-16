@@ -51,8 +51,8 @@ const SHAPES = {
   suorakulmio: { name: 'suorakulmio', svg: '<rect x="5" y="27" width="90" height="46" rx="2"/>', obj: 'pic-ovi', corners: 4, sides: 4 },
   soikio:      { name: 'soikio', svg: '<ellipse cx="50" cy="50" rx="29" ry="42"/>', obj: 'pic-muna', corners: 0 },
   tahti:       { name: 'tähti', svg: '<polygon points="50,6 61,38 95,38 67,58 78,91 50,71 22,91 33,58 5,38 39,38"/>', obj: 'pic-meritahti' },
-  sydan:       { name: 'sydän', svg: '<path d="M50 88 C20 66 6 50 6 32 C6 18 17 9 29 9 C39 9 46 15 50 23 C54 15 61 9 71 9 C83 9 94 18 94 32 C94 50 80 66 50 88 Z"/>' },
-  vinonelio:   { name: 'vinoneliö', svg: '<polygon points="50,5 85,50 50,95 15,50"/>', corners: 4, sides: 4 }
+  sydan:       { name: 'sydän', obj: 'pic-tyyny', ask: 'sh_ask_sydan', svg: '<path d="M50 88 C20 66 6 50 6 32 C6 18 17 9 29 9 C39 9 46 15 50 23 C54 15 61 9 71 9 C83 9 94 18 94 32 C94 50 80 66 50 88 Z"/>' },
+  vinonelio:   { name: 'vinoneliö', obj: 'pic-leija', ask: 'sh_ask_vinonelio', svg: '<polygon points="50,5 85,50 50,95 15,50"/>', corners: 4, sides: 4 }
 };
 /* The Finnish alphabet. `key` is the id part of its lines (abc_is_<key>,
    abc_ask_<key>); `pic` is the picture of a word that starts with it ("K niin
@@ -76,9 +76,9 @@ const LETTERS = [
 const LETTER = {};
 LETTERS.forEach(l => { LETTER[l.key] = l; });
 /* First words: the key is the id part of its line (word_<key>). Horse
-   (hevonen) is recorded but has no picture yet, so it is left out. */
+   (all 24 recorded words have their picture). */
 const WORDS = {
-  kissa: 'KISSA', koira: 'KOIRA', hiiri: 'HIIRI', janis: 'JÄNIS', lehma: 'LEHMÄ', kala: 'KALA', ankka: 'ANKKA', siili: 'SIILI',
+  kissa: 'KISSA', koira: 'KOIRA', hevonen: 'HEVONEN', hiiri: 'HIIRI', janis: 'JÄNIS', lehma: 'LEHMÄ', kala: 'KALA', ankka: 'ANKKA', siili: 'SIILI',
   omena: 'OMENA', banaani: 'BANAANI', mansikka: 'MANSIKKA', talo: 'TALO', auto: 'AUTO', pallo: 'PALLO', kuu: 'KUU',
   aurinko: 'AURINKO', puu: 'PUU', kukka: 'KUKKA', kenka: 'KENKÄ', hattu: 'HATTU', kirja: 'KIRJA', vene: 'VENE', iglu: 'IGLU'
 };
@@ -125,7 +125,8 @@ const SUBJECTS = [
       { id: 'num4', title: 'Nolla', pic: { num: 0 }, kind: 'numbers', nums: [0], ask: 6, all: true },
       { id: 'num5', title: 'Lasketaan yhdessä', pic: { count: 3, pic: 'pic-omena' }, kind: 'counting', from: 1, to: 5, ask: 6, along: 3, lead: ['num_count'] },
       { id: 'num6', title: 'Laske itse', pic: { count: 6, pic: 'pic-ankka' }, kind: 'counting', from: 0, to: 10, ask: 6, along: 0, lead: ['num_all'] },
-      { id: 'num7', title: 'Mikä seuraavaksi?', pic: { seq: [1, 2, 3] }, kind: 'next', ask: 6 }
+      { id: 'num7', title: 'Mikä seuraavaksi?', pic: { seq: [1, 2, 3] }, kind: 'next', ask: 6 },
+      { id: 'num8', title: 'Sormilla', pic: { pic: 'hand-3' }, kind: 'fingers', ask: 6 }
     ] },
   { id: 'math',    title: 'Laskut',    icon: 'sub-math',    color: '#E8590C', line: 'subj_math',    sticker: 'st-math', done: 'math_done',
     levels: [
@@ -137,7 +138,7 @@ const SUBJECTS = [
     ] },
   { id: 'words',   title: 'Sanat',     icon: 'sub-words',   color: '#9C36B5', line: 'subj_words',   sticker: 'st-words',
     levels: [
-      { id: 'w1', title: 'Eläimet', pic: { pic: 'pic-koira' }, kind: 'words', words: ['kissa', 'koira', 'hiiri', 'janis', 'lehma'], ask: 6, first: ['words_intro', 'words_listen_look'] },
+      { id: 'w1', title: 'Eläimet', pic: { pic: 'pic-koira' }, kind: 'words', words: ['kissa', 'koira', 'hiiri', 'janis', 'lehma', 'hevonen'], ask: 7, first: ['words_intro', 'words_listen_look'] },
       { id: 'w2', title: 'Lisää sanoja', pic: { pic: 'pic-mansikka' }, kind: 'words', words: ['kala', 'ankka', 'siili', 'omena', 'banaani', 'mansikka'], ask: 6 },
       { id: 'w3', title: 'Ulkona', pic: { pic: 'pic-aurinko' }, kind: 'words', words: ['talo', 'auto', 'pallo', 'kuu', 'aurinko', 'puu', 'kukka'], ask: 7 },
       { id: 'w4', title: 'Tavaroita', pic: { pic: 'pic-hattu' }, kind: 'words', words: ['kenka', 'hattu', 'kirja', 'vene', 'iglu'], ask: 6 },
@@ -232,7 +233,7 @@ const LearnData = {
   gen_objects(level){
     const withObj = Object.keys(SHAPES).filter(s => SHAPES[s].obj);
     const T = this.targets(withObj, withObj, level.ask).map(target => ({
-      say: ['sh_obj_' + target], target,
+      say: [SHAPES[target].ask || 'sh_obj_' + target], target,
       prompt: { shape: target, color: this.pick(SHAPE_COLORS) },
       cards: this.choose(withObj, level.choices, target).map(s => ({ key: s, pic: SHAPES[s].obj }))
     }));
@@ -333,6 +334,16 @@ const LearnData = {
     T[0].lead = level.lead.concat(T[0].lead || []);
     return T;
   },
+  gen_fingers(level){
+    /* a hand shows one to five fingers: how many? */
+    const range = [1, 2, 3, 4, 5];
+    const T = this.targets(range, range, level.ask).map(n => ({
+      say: ['num_howmany'], target: n, prompt: { pic: 'hand-' + n }, after: 'num_' + n,
+      cards: this.near(n, 1, 5).map(x => ({ key: x, num: x }))
+    }));
+    T[0].lead = ['math_fingers'];
+    return T;
+  },
   gen_next(level){
     let last = null;
     const T = [];
@@ -422,7 +433,7 @@ const LearnData = {
     Object.keys(COLORS).forEach(c => ids.push('col_is_' + c, 'col_ask_' + c));
     MIXES.forEach(m => ids.push('col_mix_' + m.is));
     ids.push('col_more', 'col_things', 'col_same', 'col_mix_intro', 'col_mix_ask');
-    Object.keys(SHAPES).forEach(s => { ids.push('sh_is_' + s, 'sh_ask_' + s); if (SHAPES[s].obj) ids.push('sh_obj_' + s); });
+    Object.keys(SHAPES).forEach(s => { ids.push('sh_is_' + s, 'sh_ask_' + s); if (SHAPES[s].obj && !SHAPES[s].ask) ids.push('sh_obj_' + s); });
     ids.push('sh_things', 'sh_corners', 'sh_sides', 'num_0', 'num_3', 'num_4', 'num_5');
     LETTERS.forEach(l => ids.push('abc_is_' + l.key, 'abc_ask_' + l.key));
     ids.push('abc_intro', 'abc_listen', 'abc_names', 'abc_find', 'abc_first', 'abc_same');

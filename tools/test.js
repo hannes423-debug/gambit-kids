@@ -304,6 +304,10 @@ if (hasDialogue && fs.existsSync(K('learn.js'))){
       }
     }
   }
+  for (let run = 0; run < 200; run++){
+    for (const t of LearnData.tasks(SUBJECTS.find(x => x.id === 'numbers').levels.find(l => l.id === 'num8')))
+      ok(t.prompt.pic === 'hand-' + t.target && spr(t.prompt.pic), 'num8: the hand shows the answer');
+  }
   const WORDS = get('WORDS');
   ok(Object.keys(WORDS).every(w => spr('pic-' + w) && Dialogue.byId('word_' + w)), 'every word has its picture and its recording');
   ok(LETTERS.length === 29, 'the Finnish alphabet has 29 letters');
