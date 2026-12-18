@@ -78,7 +78,9 @@ Plus-laskut (digits with little pictures under them, up to ten), Vähennyslasku
 (some of the things leave, faded and crossed out: how many are left?),
 Miinus-laskut (up to ten) and Sekaisin (plus and minus mixed, digits only).
 After each right answer the owl reads the whole sum: "kaksi plus kolme on yhtä
-kuin viisi".
+kuin viisi". That sentence is one clip per sum, joined from the recorded
+number words by `tools/join-sums.py` (into `assets/audio/fi/sum/` and
+`js/audio-sums.js`; run it again after re-recording the numbers).
 
 Words has six levels: four groups of words (Eläimet, Lisää sanoja, Ulkona,
 Tavaroita), each word first met as its picture and written word, then "listen

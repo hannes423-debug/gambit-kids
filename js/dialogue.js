@@ -150,7 +150,39 @@ const Voice = {
     const r = el.play();
     if (r && r.catch) r.catch(() => { this.unlocked = false; });
   },
+  waiters: [],
+  /** Resolve when the clip now playing has ended, when another line takes
+      over, or after maxMs (a clip the browser would not play). */
+  whenDone(maxMs){
+    return new Promise(res => {
+      const el = this.current, src = el && el.src;
+      if (!el) return res();
+      let t;
+      const fin = () => {
+        clearTimeout(t);
+        el.removeEventListener('ended', on);
+        this.waiters = this.waiters.filter(w => w !== fin);
+        res();
+      };
+      const on = () => { if (el.src === src) fin(); };
+      el.addEventListener('ended', on);
+      this.waiters.push(fin);
+      t = setTimeout(fin, maxMs);
+    });
+  },
+  /** Fetch clips ahead of time, so they start at once when they are needed
+      (a clip still loading would otherwise lose its start or its end). */
+  preload(files){
+    if (!this.enabled || typeof fetch === 'undefined') return;
+    this.loaded = this.loaded || {};
+    files.forEach(f => {
+      if (!f || this.loaded[f]) return;
+      this.loaded[f] = true;
+      fetch(/^(https?:|\/|\.)/.test(f) ? f : this.base + f).catch(() => { this.loaded[f] = false; });
+    });
+  },
   stop(){
+    this.waiters.slice().forEach(f => f());
     this.pending = null;
     if (this.current){ try { this.current.pause(); } catch(e){} this.current = null; }
     if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
